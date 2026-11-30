@@ -1,27 +1,42 @@
 ---
-title: "Iteration"
+title: "Cleaning Iteration"
 ---
+
 ## Goals of this notebook
 
-This notebook is a demo of an iterative process for adding new court data releases without redoing manual work. It follows the same order as the cleaning and analysis notebooks.
+This notebook is a demo of an iterative cleaning process for adding new court data releases without redoing manual work. It follows the same order as the cleaning notebook. When it's done, it writes over `data-processed/unhoused-clean.csv`, which the analysis notebook (`04-iteration-analysis.qmd`) reads.
 
-1. Configure project constants in one place
-2. Import every release found in `data-raw/`
-3. Merge releases and remove duplicates (keeping the most recent release)
-4. Geocode only addresses that have never been geocoded
-5. Apply saved OpenRefine decisions (crosswalks) and flag anything new for review
-6. Fix dates and create flags
-7. Validate and export clean data
-8. Compare the new clean data to the previous release
-9. Analysis: compute numbers instead of typing them
-## R Markdown
+1.  Import every release found in `data-raw/`
+2.  Merge releases and remove duplicates (keeping the most recent release)
+3.  Export one file to clean in OpenRefine and then geocode in Geocodio
+4.  Import the refined and geocoded file
+5.  Fix dates, create flags and write over the clean data
 
+For more complex explanations of the cleaning, look at the respective notebook.
+
+### How a new release moves through this notebook
+
+1.  Put the new spreadsheet in `data-raw/`, named `unhoused-raw-` plus the next number (for example `unhoused-raw-4.xlsx`).
+2.  Run the **Import and export** chunk. It writes `data-processed/unhoused-to-refine.csv`.
+3.  Clean that file in OpenRefine using the saved operations in `additional-materials/openrefine-operations.json`, then export it.
+4.  Geocode the OpenRefine export in Geocodio and save the download as `data-processed/unhoused-geocoded.csv`.
+5.  Run the rest of the notebook. It writes over `data-processed/unhoused-clean.csv`.
+
+Every file keeps the same name each time, so there are no file names to change. Each step writes over the file from the last release.
+
+## Cleaning
+
+### Setup, importing and export to Geocodio and Open Refine
 
 ```{r}
+#| message: false
+#| warning: false
 library(tidyverse)
 library(janitor)
-library(stringr)
 library(readxl)
+
+## The only date typed by hand in this notebook. Keep it the same as in the analysis notebook.
+whitmire_start <- as_date("2024-01-01") # Whitmire's term began
 
 ## Importing and cleaning names
 
@@ -29,6 +44,9 @@ library(readxl)
 raw_files <- list.files("data-raw",
                         pattern = "^unhoused-raw-\\d+\\.xlsx$",
                         full.names = TRUE)
+
+# sorts by release number, so unhoused-raw-10 comes after unhoused-raw-9
+raw_files <- raw_files[order(as.numeric(str_extract(basename(raw_files), "\\d+")))]
 
 # does everything we used to do one data set at a time
 read_unhoused <- function(file) {
@@ -76,26 +94,168 @@ unhoused_reformatted <- unhoused_no_dupes |>
   mutate(full_address = paste(str_remove(offense_location, ","),
                               "Houston, TX", sep = ", "))
 
-geocoded_files <- list.files("data-processed",
-                             pattern = "^unhoused-geocoded-\\d+\\.csv$",
-                             full.names = TRUE)
+## Exporting the one file that goes to OpenRefine, then Geocodio
 
-geocoded_addresses <- map(geocoded_files, read_csv, col_types = cols(.default = "c")) |>
-  bind_rows() |>
-  clean_names() |> 
-  select(full_address, starts_with("geocodio")) |>
-  distinct(full_address, .keep_all = TRUE)
+unhoused_reformatted |>
+  write_csv("data-processed/unhoused-to-refine.csv")
 
-unhoused_to_geocode <- unhoused_reformatted |>
-  filter(!full_address %in% geocoded_addresses$full_address)
+nrow(unhoused_reformatted) # the file you bring back needs this many rows
 
-# Exporting the new rows to geocode in geocodio
-next_number <- length(geocoded_files) + 1
+```
 
-if (nrow(unhoused_to_geocode) > 0) {
-  write_csv(unhoused_to_geocode,
-            paste0("data-processed/unhoused-to-geocode-", next_number, ".csv"))
+## OpenRefine
+
+OpenRefine saves every change you make as an "operation." The list of operations can be saved as a JSON file and replayed on a new file, so the name cleaning from the last release is redone in a few seconds. Then you only need to clean the names that are new.
+
+The operations file lives at `additional-materials/openrefine-operations.json`.
+
+### Applying the operations to the new file
+
+1.  In OpenRefine, click **Create Project**, choose **This Computer** and select `data-processed/unhoused-to-refine.csv`. Click **Next**. Click **Create Project**.
+3.  Click the **Undo / Redo** tab, then **Apply...**. Click **Choose File** and select `additional-materials/openrefine-operations.json`.
+4.  Check all recipe and project columns. All the names should match. Click **Run Operations**.
+5.  Check that the `refined_name` column is there.
+
+### Cleaning the new names
+
+The saved operations only fix names that were in earlier releases. Names that are new in this release still need a look.
+
+1.  On the `refined_name` column, click the arrow and choose **Edit cells**, then **Cluster and edit...**.
+2.  Go through the clusters and merge the ones that are the same person, the same way you did in the original cleaning. More detailed instructions are in cleaning.
+
+### Saving your new decisions
+
+Every merge just made is a new operation. Save them so the next release gets them too.
+
+1.  Click the **Undo / Redo** tab, then **Extract...**.
+2.  Click **Select All**, then **Export**.
+3.  Rename the file to `openrefine-operations.json` and replace the file in the additional materials folder.
+
+### Exporting
+
+Click **Export** at the top right and choose **Comma-separated value**. OpenRefine downloads the file under the project's name. That download is what goes to Geocodio next.
+
+## Geocodio
+
+1.  Log in to Geocodio and upload the CSV you just exported from OpenRefine.
+2.  When it asks where the address is, choose the single column `full_address`.
+5.  When it's done, download the CSV. Move it to `data-processed/` and rename it `unhoused-geocoded.csv`, replacing the old one.
+
+## Importing refined and geocoded data
+
+The chunk stops with an error if the file doesn't have the same number of rows as the export, which usually means the file is still the one from the last release.
+
+```{r}
+unhoused_geocoded <- read_csv("data-processed/unhoused-geocoded.csv") |>
+  clean_names() # Geocodio's new columns don't have clean names
+
+# OpenRefine removes 16 test records, so the row counts should differ by 16.
+if (nrow(unhoused_geocoded) != nrow(unhoused_reformatted) - 16) {
+  stop("unhoused-geocoded.csv doesn't have the expected number of rows. Check that the OpenRefine filtering and Geocodio export were completed correctly.")
 }
 
+"refined_name" %in% names(unhoused_geocoded)       # should be TRUE (OpenRefine column made it through)
+sum(is.na(unhoused_geocoded$geocodio_latitude))    # should be 0 (the mapping section needs this)
+```
 
+
+## Additional cleaning and tags
+
+The chunk below will show a tibble of what violation codes are under "OTHER" in the ordinance type. If there are no new codes (when the output shows only CC753 and CC956), everything is labeled correctly. Any other codes are new codes or incorrectly labeled. If a new release adds a code that doesn't belong here, add it to the `case_when()`.
+
+```{r}
+unhoused_data_types <- unhoused_geocoded |>
+  mutate(offense_date = as_date(offense_date),
+         judgment_date = as_date(judgment_date),
+        )
+
+unhoused_grouped_dates <- unhoused_data_types |> 
+  mutate(off_yr = year(offense_date), # offense year
+         off_mo = month(offense_date), # offense month in numbers
+         off_mo_label = month(offense_date, label = TRUE), # offense month written
+         off_yday = yday(offense_date), # offense day/365
+         off_floor_mo = floor_date(offense_date, unit = "month"), # floor month
+         off_floor_yr = floor_date(offense_date, "year"), # floor year
+         jud_yr = year(judgment_date),
+         jud_mo = month(judgment_date),
+         jud_mo_label = month(judgment_date, label = TRUE),
+         jud_yday = yday(judgment_date),
+         jud_floor_mo = floor_date(judgment_date, unit = "month"),
+         jud_floor_yr = floor_date(judgment_date, "year")
+         )
+
+unhoused_whitmire_offense <- unhoused_grouped_dates |>
+  mutate(
+    whitmire_offense = if_else( #if the offense is before Whitmire's start date, use "before," otherwise "after." This includes Jan. 1 2024 in "after".
+      offense_date < whitmire_start,
+      "BEFORE WHITMIRE",
+      "AFTER WHITMIRE"
+    )
+  )
+
+unhoused_whitmire_judgment <- unhoused_whitmire_offense |>
+  mutate(
+    whitmire_judgment = if_else(
+      judgment_date < whitmire_start,
+      "BEFORE WHITMIRE",
+      "AFTER WHITMIRE"
+    )
+  )
+
+# civility codes: CC940, CC941 and anything whose description says CIVILITY ORDINANCE.
+# This catches the 24/7 "AT ANY TIME" codes (CC2043 to CC2046) and any civility code
+# added in a future release.
+unhoused_citation_tag <- unhoused_whitmire_judgment |>
+  mutate(ordinance_type = case_when(
+    violation_code %in% c("CC940", "CC941") |
+      str_detect(violation_description, "CIVILITY ORDINANCE") ~ "CIVILITY",
+    violation_code %in% c("CC921", "CC942", "CC943", "CC948") ~ "SIDEWALK",
+    .default = "OTHER"
+  ))
+
+# Every code tagged OTHER. If there are no new codes, the output shows only CC753 and CC956.
+# Any other codes are new codes or incorrectly labeled. Add them to the case_when() above.
+unhoused_citation_tag |>
+  filter(ordinance_type == "OTHER") |>
+  count(violation_code, violation_description)
+
+unhoused_fined <- unhoused_citation_tag |>
+  mutate(amount_fined = total_fine_amount_due +
+                        total_fine_amount_paid +
+                        total_fine_amount_dismissed)
+
+# new data tag
+
+release_nums <- as.numeric(str_extract(basename(raw_files), "\\d+"))
+newest_release <- max(release_nums)
+
+# the last offense date in every release except the newest one
+previous_data_end <- unhoused_list[release_nums != newest_release] |>
+  bind_rows() |>
+  summarize(end = max(as_date(offense_date), na.rm = TRUE)) |>
+  pull(end)
+
+unhoused_new_flag <- unhoused_fined |>
+  mutate(new_data = if_else(offense_date > previous_data_end,
+                            "NEW",
+                            "PREVIOUS"))
+# renaming
+unhoused_renamed <- unhoused_new_flag |>
+  select(!c(offense_location)) |> # replaced by full_offense_location
+  rename(fines_due = total_fine_amount_due,
+         fines_paid = total_fine_amount_paid,
+         fines_dismissed = total_fine_amount_dismissed,
+         full_offense_location = full_address)
+
+unhoused_renamed |> glimpse()
+  
+```
+
+## Exporting
+
+This writes over the clean file from the last release. The analysis notebook reads this file.
+
+```{r}
+unhoused_renamed |>
+  write_csv("data-processed/unhoused-clean.csv")
 ```

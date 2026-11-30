@@ -1,0 +1,1064 @@
+---
+title: "Analysis Iteration"
+---
+
+## Goals of this notebook
+
+This notebook reads `data-processed/unhoused-clean.csv`, which the cleaning notebook (`03a-iteration-cleaning.qmd`) writes over with each new release. Every number in the data takeaways is computed from the data, so after a new release you only need to rerun this notebook and check the takeaways.
+
+Each "Data Takeaway" has a hidden chunk before it that powers it with current values. The chunk doesn't show when you render, but it prints its values when you run it in RStudio. **CHECK THE FINDINGS AND EDIT THEM** based on your results. Where a chart has more going on than a sentence can capture, there's a "What to look for" note pointing to the most important parts.
+
+For more complex explanations of the analysis, look at the respective notebook.
+
+## Setup
+
+The output of the chunk below will have the distinct number of cases and also the dates from iteration. Double check if they are correct before moving on.
+
+```{r}
+#| message: false
+#| warning: false
+library(tidyverse)
+library(janitor)
+library(sf)
+library(mapview)
+library(ggspatial)
+library(tigris)
+library(plotly)
+library(DT)
+
+## Constants
+## These are the only dates typed by hand. Change them here and everything below follows.
+## Keep whitmire_start the same as in the cleaning notebook.
+whitmire_start <- as_date("2024-01-01") # Whitmire's term began
+expansion_date <- as_date("2025-07-01") # new violation codes introduced
+jail_years     <- c(2025, 2026)         # judgment years to include in the jail time section
+map_start      <- as_date("2024-01-01") # first month for the zone analysis
+
+# helpers for labeling and dates
+fmt_num    <- function(x) scales::comma(x)
+fmt_money  <- function(x) scales::dollar(x, accuracy = 1)
+fmt_month  <- function(d) format(d, "%B %Y")
+fmt_date   <- function(d) str_glue("{month(d, label = TRUE, abbr = FALSE)} {day(d)}, {year(d)}")
+pct_change <- function(new, old) round((new - old) / old * 100, 1)
+
+# returns a month name, or a fallback when no month matched
+month_or <- function(df, fallback = "no month yet") {
+  if (nrow(df) == 0) fallback else fmt_month(df$off_floor_mo[1])
+}
+
+# import the clean data written by the cleaning notebook
+unhoused <- read_csv("data-processed/unhoused-clean.csv")
+
+# creating distinct object: keeps the most recent row for each case
+unhoused_distinct <- unhoused |>
+  group_by(case_number) |>
+  arrange(desc(judgment_date)) |>
+  slice(1) |>
+  ungroup() |>
+  mutate(off_mo_label = factor(off_mo_label, levels = month.abb, ordered = TRUE),
+         jud_mo_label = factor(jud_mo_label, levels = month.abb, ordered = TRUE))
+
+nrow(unhoused_distinct)
+
+# dates computed from the data
+# for iteration purposes
+data_start <- min(unhoused_distinct$offense_date, na.rm = TRUE)
+data_end   <- max(unhoused_distinct$offense_date, na.rm = TRUE)
+
+# is the last month complete? (true if the day after data_end is the 1st)
+last_month_complete <- day(data_end + days(1)) == 1
+partial_note <- if (last_month_complete) "" else
+  str_glue(" {fmt_month(data_end)} only includes citations through {fmt_date(data_end)}.")
+
+# first offense date in the newest release, from the new_data flag made in cleaning
+new_rows <- unhoused_distinct |> filter(str_starts(new_data, "NEW"))
+new_data_start <- if (nrow(new_rows) > 0) min(new_rows$offense_date) else NA
+
+# first appearance of the 24/7 "AT ANY TIME" codes
+any_time_rows <- unhoused_distinct |> filter(str_detect(violation_description, "AT ANY TIME"))
+first_any_time <- if (nrow(any_time_rows) > 0) min(any_time_rows$offense_date) else NA
+
+# check the dates when printed to see if they are accurate
+data_start
+data_end
+new_data_start
+first_any_time
+
+# ref lines
+# Dashed lines mark when Whitmire's term began and when the new violation codes were introduced.
+# The dotted orange line marks where the newest data release begins.
+ref_lines <- function(show_new_data = TRUE) {
+  lines <- list(
+    geom_vline(xintercept = whitmire_start, linetype = "dashed", color = "grey40"),
+    geom_vline(xintercept = expansion_date, linetype = "dashed", color = "grey40")
+  )
+  if (show_new_data && !is.na(new_data_start)) {
+    lines <- c(lines, list(
+      geom_vline(xintercept = floor_date(new_data_start, "month"),
+                 linetype = "dotted", color = "#F28E2B")
+    ))
+  }
+  lines
+}
+
+ref_note <- "Dashed lines: Whitmire's term begins and new violation codes are introduced. Dotted orange line: start of the newest data release."
+```
+
+## Citation numbers over time
+
+### Monthly citations
+
+#### Six months before Whitmire to now
+
+```{r}
+monthly_citations <- unhoused_distinct |>
+  filter(offense_date >= whitmire_start - months(6)) |> # six months before Whitmire's term
+  count(off_floor_mo, whitmire_offense, name = "monthly_citations") |>
+  arrange(off_floor_mo)
+
+# busiest month, used in the chart subtitle
+peak_month <- monthly_citations |>
+  slice_max(monthly_citations, n = 1, with_ties = FALSE)
+
+monthly_citations_plot <- ggplot(
+  monthly_citations,
+  aes(x = off_floor_mo,
+      y = monthly_citations,
+      fill = whitmire_offense)) +
+  geom_col() +
+  ref_lines() +
+  scale_fill_manual(
+    name = "Before/after Whitmire",
+    values = c("BEFORE WHITMIRE" = "#4E79A7",
+               "AFTER WHITMIRE"  = "#E15759")) +
+  labs(
+    title = str_wrap(str_glue("Monthly citations from {fmt_month(min(monthly_citations$off_floor_mo))} to {fmt_month(data_end)}")),
+    subtitle = str_wrap(str_glue("{fmt_month(peak_month$off_floor_mo)} had the most citations, at {fmt_num(peak_month$monthly_citations)}.{partial_note}")),
+    caption = ref_note,
+    x = "Date",
+    y = "Citations per month"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+monthly_citations_plot |>
+  ggplotly()
+```
+
+```{r}
+#| label: takeaway-values-monthly-recent
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## first and last month in the chart
+mc_start <- monthly_citations |> pull(off_floor_mo) |> min() |> fmt_month()
+mc_end <- fmt_month(data_end)
+
+## peak month name and value
+mc_peak_mo <- peak_month |> pull(off_floor_mo) |> fmt_month()
+mc_peak_n <- peak_month |> pull(monthly_citations) |> fmt_num()
+
+## lowest month in the six months before the peak, to measure the climb
+mc_low <- monthly_citations |>
+  filter(off_floor_mo < peak_month$off_floor_mo,
+         off_floor_mo >= peak_month$off_floor_mo - months(6)) |>
+  slice_min(monthly_citations, n = 1, with_ties = FALSE)
+
+## climb sentence, left blank if there's no earlier month to compare
+mc_climb <- if (nrow(mc_low) > 0) {
+  str_glue("That's a {pct_change(peak_month$monthly_citations, mc_low$monthly_citations)}% increase from {fmt_month(mc_low$off_floor_mo)}, which had {fmt_num(mc_low$monthly_citations)}.")
+} else ""
+
+mc_start
+mc_end
+mc_peak_mo
+mc_peak_n
+mc_low
+mc_climb
+```
+
+Data Takeaway: From `r mc_start` to `r mc_end`, `r mc_peak_mo` had the most citations of any month, with `r mc_peak_n`. `r mc_climb`
+
+What to look for: Compare the bars on either side of each dashed line and see if there are any significant jumps after a line. The last bar may not be a full month, so there may be a false decline.
+
+#### All months
+
+```{r}
+monthly_citations_all <- unhoused_distinct |>
+  count(off_floor_mo, whitmire_offense, name = "yr_mo_off") |>
+  arrange(off_floor_mo)
+
+monthly_citations_all_plot <- ggplot(
+  monthly_citations_all,
+  aes(x = off_floor_mo,
+      y = yr_mo_off,
+      color = whitmire_offense)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 0.8) +
+  ref_lines() +
+  scale_color_manual(
+    values = c("BEFORE WHITMIRE" = "#4E79A7",
+               "AFTER WHITMIRE"  = "#E15759")) +
+  labs(
+    title = str_wrap(str_glue("Monthly citations from {fmt_month(data_start)} to {fmt_month(data_end)}")),
+    subtitle = str_wrap(ref_note),
+    x = "Year",
+    y = "Citations per month",
+    color = ""
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+ggsave("figures/monthly_citations_all_plot.png", monthly_citations_all_plot)
+
+monthly_citations_all_plot |>
+  ggplotly()
+```
+
+```{r}
+#| label: takeaway-values-monthly-all
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## first month in the data
+ma_start <- fmt_month(data_start)
+
+## busiest month in the last 12 months of data
+ma_recent <- monthly_citations_all |>
+  filter(off_floor_mo > floor_date(data_end, "month") - months(12)) |>
+  slice_max(yr_mo_off, n = 1, with_ties = FALSE)
+
+ma_recent_mo <- ma_recent |> pull(off_floor_mo) |> fmt_month()
+ma_recent_n <- ma_recent |> pull(yr_mo_off) |> fmt_num()
+
+## most recent earlier month that was even higher
+ma_higher <- monthly_citations_all |>
+  filter(off_floor_mo < ma_recent$off_floor_mo,
+         yr_mo_off > ma_recent$yr_mo_off) |>
+  slice_max(off_floor_mo, n = 1, with_ties = FALSE)
+
+## comparison sentence, depending on whether an earlier month was higher
+ma_compare <- if (nrow(ma_higher) > 0) {
+  str_glue("That's the most since {fmt_month(ma_higher$off_floor_mo)}, which had {fmt_num(ma_higher$yr_mo_off)}.")
+} else "That's the most of any month in the data."
+
+## top three months
+ma_top <- monthly_citations_all |>
+  slice_max(yr_mo_off, n = 3, with_ties = FALSE)
+
+ma_p1_mo <- ma_top |> slice(1) |> pull(off_floor_mo) |> fmt_month()
+ma_p1_n <- ma_top |> slice(1) |> pull(yr_mo_off) |> fmt_num()
+
+ma_p2_mo <- ma_top |> slice(2) |> pull(off_floor_mo) |> fmt_month()
+ma_p2_n <- ma_top |> slice(2) |> pull(yr_mo_off) |> fmt_num()
+
+ma_p3_mo <- ma_top |> slice(3) |> pull(off_floor_mo) |> fmt_month()
+ma_p3_n <- ma_top |> slice(3) |> pull(yr_mo_off) |> fmt_num()
+
+ma_start
+ma_recent
+ma_higher
+ma_compare
+ma_top
+```
+
+Data Takeaway: In the last 12 months of data, `r ma_recent_mo` had the most citations, with `r ma_recent_n`. `r ma_compare`
+
+Data Takeaway: Since `r ma_start`, the three busiest months were `r ma_p1_mo` with `r ma_p1_n` citations, `r ma_p2_mo` with `r ma_p2_n` and `r ma_p3_mo` with `r ma_p3_n`.
+
+What to look for: Whether the red line (after Whitmire) sits higher overall than the blue line, and whether the newest data (right of the dotted orange line) continues the trend or breaks from it.
+
+### Citations in the year before and after the expansion
+
+```{r}
+before_start <- expansion_date - years(1)
+after_end    <- expansion_date + years(1) - days(1)
+after_complete <- data_end >= after_end
+
+expansion_window <- unhoused_distinct |>
+  filter(offense_date >= before_start,
+         offense_date <= after_end) |>
+  mutate(period = if_else(offense_date < expansion_date, "YEAR BEFORE", "YEAR AFTER"),
+         period = factor(period, levels = c("YEAR BEFORE", "YEAR AFTER")))
+
+expansion_comparison <- expansion_window |>
+  group_by(period) |>
+  summarise(citations = n(),
+            first_citation = min(offense_date),
+            last_citation = max(offense_date),
+            months_covered = n_distinct(off_floor_mo),
+            .groups = "drop") |>
+  mutate(avg_per_month = round(citations / months_covered, 1))
+
+expansion_monthly <- expansion_window |>
+  count(off_floor_mo, period, name = "citations")
+
+expansion_plot <- ggplot(
+  expansion_monthly,
+  aes(x = off_floor_mo,
+      y = citations,
+      fill = period)) +
+  geom_col() +
+  geom_vline(xintercept = expansion_date, linetype = "dashed", color = "grey40") +
+  scale_fill_manual(
+    name = "",
+    values = c("YEAR BEFORE" = "#4E79A7",
+               "YEAR AFTER"  = "#E15759")) +
+  labs(
+    title = str_wrap(str_glue("Monthly citations in the year before and after {fmt_month(expansion_date)}")),
+    x = "Date",
+    y = "Citations per month"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+expansion_plot |>
+  ggplotly()
+```
+
+```{r}
+#| label: takeaway-values-expansion
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## rows for each period
+ex_before <- expansion_comparison |> filter(period == "YEAR BEFORE")
+ex_after <- expansion_comparison |> filter(period == "YEAR AFTER")
+
+## year before: dates, total and monthly average
+ex_b_start <- fmt_month(before_start)
+ex_b_end <- fmt_month(expansion_date - days(1))
+ex_b_n <- ex_before |> pull(citations) |> fmt_num()
+ex_b_avg <- ex_before |> pull(avg_per_month) |> fmt_num()
+
+## year after: same values. Ends at the last month of data if the year isn't over
+ex_a_start <- fmt_month(expansion_date)
+ex_a_end <- fmt_month(min(after_end, data_end))
+ex_a_n <- ex_after |> pull(citations) |> fmt_num()
+ex_a_avg <- ex_after |> pull(avg_per_month) |> fmt_num()
+
+## change in the monthly average, and whether it went up or down
+ex_pct <- pct_change(ex_after$avg_per_month, ex_before$avg_per_month)
+ex_pct_abs <- abs(ex_pct)
+ex_direction <- if (ex_pct >= 0) "increase" else "decrease"
+
+## note if the year after isn't complete yet
+ex_note <- if (after_complete) "" else
+  str_glue("The year after isn't over yet. The data covers {ex_after$months_covered} of its 12 months, so compare the monthly averages rather than the totals.")
+
+ex_before
+ex_after
+ex_pct
+ex_direction
+ex_note
+```
+
+Data Takeaway: There were `r ex_b_n` citations in the year before the expansion, from `r ex_b_start` through `r ex_b_end`, an average of `r ex_b_avg` a month.
+
+Data Takeaway: There were `r ex_a_n` citations in the year after the expansion, from `r ex_a_start` through `r ex_a_end`, an average of `r ex_a_avg` a month. That's a `r ex_pct_abs`% `r ex_direction` in the monthly average. `r ex_note`
+
+## Violation types
+
+### Violation codes by month
+
+#### By count, all years
+
+```{r}
+types_by_month_16 <- unhoused_distinct |>
+  count(off_floor_mo, violation_code, ordinance_type, name = "citation_count") |>
+  arrange(off_floor_mo)
+
+types_by_month_16
+
+types_by_month_16_plot <- ggplot(
+  types_by_month_16,
+  aes(x = off_floor_mo,
+      y = citation_count,
+      color = violation_code)) +
+  geom_line() +
+  geom_point(size = 0.4) +
+  ref_lines() +
+  labs(
+    title = str_wrap(str_glue("Monthly citations by violation code from {fmt_month(data_start)} to {fmt_month(data_end)}")),
+    subtitle = str_wrap(ref_note),
+    x = "Year",
+    y = "Citations per month"
+  ) +
+  theme_minimal()
+
+types_by_month_16_plot |>
+  ggplotly()
+```
+
+```{r}
+#| label: takeaway-values-codes-all
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## first month in the data
+va_start <- fmt_month(data_start)
+
+## code with the most citations overall
+va_top <- types_by_month_16 |>
+  group_by(violation_code) |>
+  summarise(citation_count = sum(citation_count)) |>
+  slice_max(citation_count, n = 1, with_ties = FALSE)
+
+va_top_code <- va_top |> pull(violation_code)
+va_top_n <- va_top |> pull(citation_count) |> fmt_num()
+
+## that code's busiest month
+va_top_peak <- types_by_month_16 |>
+  filter(violation_code == va_top_code) |>
+  slice_max(citation_count, n = 1, with_ties = FALSE)
+
+va_top_peak_mo <- va_top_peak |> pull(off_floor_mo) |> fmt_month()
+va_top_peak_n <- va_top_peak |> pull(citation_count) |> fmt_num()
+
+## number of codes that first appear on or after the expansion
+va_new_codes <- types_by_month_16 |>
+  group_by(violation_code) |>
+  summarise(first_mo = min(off_floor_mo)) |>
+  filter(first_mo >= expansion_date)
+
+va_new_n <- nrow(va_new_codes)
+va_new_list <- if (va_new_n > 0) paste(va_new_codes$violation_code, collapse = ", ") else "none"
+
+va_top
+va_top_peak
+va_new_codes
+```
+
+Data Takeaway: Since `r va_start`, `r va_top_code` has been the most common violation code, with `r va_top_n` citations. It peaked in `r va_top_peak_mo`, with `r va_top_peak_n`.
+
+Data Takeaway: `r va_new_n` violation codes first appear in or after `r fmt_month(expansion_date)`: `r va_new_list`.
+
+What to look for: Hover over the lines that start at or after the second dashed line. Those are the new codes. Check whether CC940 and CC941 drop at the same time the new codes start, which would suggest officers switched codes rather than writing more citations.
+
+#### By count, 2022 to now
+
+```{r}
+types_by_month_22 <- unhoused_distinct |>
+  filter(off_floor_mo >= as_date("2022-01-01")) |>
+  count(off_floor_mo, violation_code, ordinance_type, name = "citation_count") |>
+  arrange(off_floor_mo)
+
+types_by_month_22_plot <- ggplot(
+  types_by_month_22,
+  aes(x = off_floor_mo,
+      y = citation_count,
+      color = violation_code)) +
+  geom_line() +
+  geom_point(size = 0.4) +
+  ref_lines() +
+  labs(
+    title = str_wrap(str_glue("Monthly citations by violation code from January 2022 to {fmt_month(data_end)}"), width = 70),
+    subtitle = str_wrap(ref_note, width = 90),
+    x = "Year",
+    y = "Citations per month"
+  ) +
+  theme_minimal()
+
+ggsave("figures/types-by-month-22-plot.png", types_by_month_22_plot)
+
+types_by_month_22_plot |>
+  ggplotly()
+```
+
+```{r}
+#| label: takeaway-values-codes-latest
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## codes in the latest month, most common first
+vc <- types_by_month_22 |>
+  filter(off_floor_mo == max(off_floor_mo)) |>
+  arrange(desc(citation_count))
+
+## latest month
+vc_mo <- vc |> slice(1) |> pull(off_floor_mo) |> fmt_month()
+
+## top code and its count
+vc_p1_code <- vc |> slice(1) |> pull(violation_code)
+vc_p1_n <- vc |> slice(1) |> pull(citation_count) |> fmt_num()
+
+## same values for 2nd place
+vc_p2_code <- vc |> slice(2) |> pull(violation_code)
+vc_p2_n <- vc |> slice(2) |> pull(citation_count) |> fmt_num()
+
+vc
+```
+
+Data Takeaway: In `r vc_mo`, `r vc_p1_code` was the most common violation code with `r vc_p1_n` citations, followed by `r vc_p2_code` with `r vc_p2_n`.
+
+#### By percentage
+
+"ALL OTHERS" is every code that is not CC940 or CC941. It is calculated as the total minus those two, so new codes in future releases are included automatically.
+
+```{r}
+codes_by_pct <- unhoused_distinct |>
+  group_by(off_floor_mo) |>
+  summarise(
+    total_citations = n(),
+    total_940 = sum(violation_code == "CC940"),
+    total_941 = sum(violation_code == "CC941"),
+    total_other = total_citations - total_940 - total_941,
+    cc940_pct = round(total_940 / total_citations * 100, 2),
+    cc941_pct = round(total_941 / total_citations * 100, 2),
+    other_pct = round(total_other / total_citations * 100, 2),
+    .groups = "drop"
+  ) |>
+  arrange(off_floor_mo)
+
+codes_by_pct_plot <- ggplot(
+  codes_by_pct,
+  aes(x = off_floor_mo)) +
+  geom_line(aes(y = cc940_pct, color = "CC940")) +
+  geom_point(aes(y = cc940_pct, color = "CC940"), size = 0.4) +
+  geom_line(aes(y = cc941_pct, color = "CC941")) +
+  geom_point(aes(y = cc941_pct, color = "CC941"), size = 0.4) +
+  geom_line(aes(y = other_pct, color = "ALL OTHERS")) +
+  geom_point(aes(y = other_pct, color = "ALL OTHERS"), size = 0.4) +
+  scale_color_manual(
+    name = "VIOLATION CODE",
+    values = c("CC940" = "#F28E2B",
+               "CC941" = "#4E79A7",
+               "ALL OTHERS" = "#E15759")) +
+  ref_lines() +
+  labs(
+    title = str_wrap("CC940, CC941 and all other codes as a share of monthly citations"),
+    subtitle = str_wrap(ref_note),
+    x = "Year",
+    y = "Percentage of total citations"
+  ) +
+  theme_minimal()
+
+codes_by_pct_plot |>
+  ggplotly()
+```
+
+```{r}
+#| label: takeaway-values-codes-pct
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## months since the expansion
+pc_exp_mo <- fmt_month(expansion_date)
+pc_after <- codes_by_pct |> filter(off_floor_mo >= expansion_date)
+
+## first month all other codes passed CC941, then CC940
+pc_over_941 <- pc_after |>
+  filter(other_pct > cc941_pct) |>
+  slice_min(off_floor_mo, n = 1) |>
+  month_or()
+
+pc_over_940 <- pc_after |>
+  filter(other_pct > cc940_pct) |>
+  slice_min(off_floor_mo, n = 1) |>
+  month_or()
+
+## month all other codes peaked, and their share
+pc_peak <- codes_by_pct |> slice_max(other_pct, n = 1, with_ties = FALSE)
+pc_peak_mo <- pc_peak |> pull(off_floor_mo) |> fmt_month()
+pc_peak_pct <- pc_peak |> pull(other_pct)
+
+## shares in the latest month
+pc_latest <- codes_by_pct |> slice_max(off_floor_mo, n = 1)
+pc_latest_mo <- pc_latest |> pull(off_floor_mo) |> fmt_month()
+pc_latest_940 <- pc_latest |> pull(cc940_pct)
+pc_latest_941 <- pc_latest |> pull(cc941_pct)
+pc_latest_other <- pc_latest |> pull(other_pct)
+
+pc_over_941
+pc_over_940
+pc_peak
+pc_latest
+```
+
+Data Takeaway: After `r pc_exp_mo`, all other codes first made up a larger share of citations than CC941 in `r pc_over_941`, and a larger share than CC940 in `r pc_over_940`.
+
+Data Takeaway: All other codes peaked in `r pc_peak_mo`, when they made up `r pc_peak_pct`% of citations.
+
+Data Takeaway: In `r pc_latest_mo`, CC940 made up `r pc_latest_940`% of citations, CC941 made up `r pc_latest_941`% and all other codes made up `r pc_latest_other`%.
+
+What to look for: The point where the red line (all others) crosses above the orange and blue lines. That crossover is when the newer codes took over from the original civility codes.
+
+### Ordinance types over time
+
+```{r}
+types_over_time <- unhoused_distinct |>
+  filter(offense_date >= whitmire_start - months(6)) |>
+  count(off_floor_mo, ordinance_type, name = "citation_count") |>
+  arrange(off_floor_mo)
+
+types_over_time_plot <- ggplot(
+  types_over_time,
+  aes(x = off_floor_mo,
+      y = citation_count,
+      fill = ordinance_type)) +
+  geom_col(position = "stack") +
+  scale_fill_manual(
+    name = "ORDINANCE TYPE",
+    values = c("CIVILITY" = "#E15759",
+               "SIDEWALK" = "#4E79A7",
+               "OTHER"    = "#59A14F")) +
+  ref_lines() +
+  labs(
+    title = str_wrap(str_glue("Monthly citations by ordinance type from {fmt_month(whitmire_start - months(6))} to {fmt_month(data_end)}")),
+    subtitle = str_wrap(ref_note),
+    x = "Date",
+    y = "Number of citations per month"
+  ) +
+  theme_minimal()
+
+ggsave("figures/types-over-time-plot.png", types_over_time_plot)
+
+types_over_time_plot |>
+  ggplotly()
+```
+
+```{r}
+#| label: takeaway-values-ordinance-types
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## first and last month in the chart
+ot_start <- fmt_month(whitmire_start - months(6))
+ot_end <- fmt_month(data_end)
+
+## busiest month for sidewalk citations
+ot_sw <- types_over_time |>
+  filter(ordinance_type == "SIDEWALK") |>
+  slice_max(citation_count, n = 1, with_ties = FALSE)
+
+ot_sw_mo <- ot_sw |> pull(off_floor_mo) |> fmt_month()
+ot_sw_n <- ot_sw |> pull(citation_count) |> fmt_num()
+
+## busiest month for civility citations since the expansion
+ot_exp_mo <- fmt_month(expansion_date)
+
+ot_cv <- types_over_time |>
+  filter(ordinance_type == "CIVILITY", off_floor_mo >= expansion_date) |>
+  slice_max(citation_count, n = 1, with_ties = FALSE)
+
+ot_cv_mo <- month_or(ot_cv)
+ot_cv_n <- ot_cv |> pull(citation_count) |> fmt_num()
+
+## civility share in the latest month
+ot_latest <- types_over_time |>
+  filter(off_floor_mo == max(off_floor_mo)) |>
+  mutate(pct = round(citation_count / sum(citation_count) * 100, 1))
+
+ot_latest_mo <- ot_latest |> slice(1) |> pull(off_floor_mo) |> fmt_month()
+ot_cv_pct <- ot_latest |> filter(ordinance_type == "CIVILITY") |> pull(pct)
+
+ot_sw
+ot_cv
+ot_latest
+```
+
+Data Takeaway: From `r ot_start` to `r ot_end`, `r ot_sw_mo` had the most sidewalk obstruction citations, with `r ot_sw_n`.
+
+Data Takeaway: Since `r ot_exp_mo`, civility citations peaked in `r ot_cv_mo`, with `r ot_cv_n`.
+
+Data Takeaway: In `r ot_latest_mo`, civility ordinances made up `r ot_cv_pct`% of citations.
+
+What to look for: How much of each bar is red (civility). If the bars get taller after a dashed line but the red share stays the same, enforcement grew across the board. If the red share grows, it's the civility ordinance driving the change.
+
+## Fines
+
+```{r}
+individual_fines <- unhoused_distinct |>
+  group_by(refined_name) |>
+  summarise(
+    citations = n(),
+    total_fined = sum(amount_fined, na.rm = TRUE) |> round(0),
+    total_fines_dismissed = sum(fines_dismissed, na.rm = TRUE) |> round(0),
+    total_fines_paid = sum(fines_paid, na.rm = TRUE) |> round(0),
+    fines_paid_not_credit = sum(fines_paid[time_served == "NO"], na.rm = TRUE) |> round(0),
+    fines_paid_served_credit = sum(fines_paid[time_served == "YES"], na.rm = TRUE) |> round(0),
+    total_fines_due = sum(fines_due, na.rm = TRUE) |> round(0)
+  ) |>
+  arrange(desc(total_fined))
+
+total_people       <- n_distinct(unhoused_distinct$refined_name)
+total_fined_amount <- sum(individual_fines$total_fined)
+
+total_people
+total_fined_amount
+```
+
+### Fined people
+
+How many distinct people were fined?
+
+```{r}
+fined_people <- individual_fines |>
+  filter(total_fined > 0) |>
+  summarise(total_fined_people = n(),
+            amount_fined_total = sum(total_fined),
+            percent_of_total_people = round(total_fined_people / total_people * 100, 1))
+
+fined_people
+```
+
+```{r}
+#| label: takeaway-values-fined-people
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## date of the last citation
+fn_end <- fmt_date(data_end)
+
+## everyone cited
+fn_people <- fmt_num(total_people)
+
+## people fined, their share and the total fined
+fn_fined_n <- fined_people |> pull(total_fined_people) |> fmt_num()
+fn_fined_pct <- fined_people |> pull(percent_of_total_people)
+fn_fined_total <- fined_people |> pull(amount_fined_total) |> fmt_money()
+
+fn_end
+fn_people
+fn_fined_n
+fn_fined_pct
+fn_fined_total
+```
+
+Data Takeaway: Of the `r fn_people` people who have received a citation through `r fn_end`, `r fn_fined_n` (`r fn_fined_pct`%) have been fined. All fines total `r fn_fined_total`.
+
+### Owed fines
+
+How many people still owe fines to the city? How much is the city owed in total?
+
+```{r}
+owed_fines <- individual_fines |>
+  filter(total_fines_due > 0) |>
+  summarise(people_owing_fines = n(),
+            owed_fines_total = sum(total_fines_due),
+            percent_of_people = round(people_owing_fines / total_people * 100, 1),
+            percent_of_fines = round(owed_fines_total / total_fined_amount * 100, 1))
+
+owed_fines
+```
+
+```{r}
+#| label: takeaway-values-owed-fines
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## people who still owe, and their share of everyone cited
+ow_n <- owed_fines |> pull(people_owing_fines) |> fmt_num()
+ow_pct <- owed_fines |> pull(percent_of_people)
+
+## amount owed, and its share of all fines
+ow_total <- owed_fines |> pull(owed_fines_total) |> fmt_money()
+ow_fines_pct <- owed_fines |> pull(percent_of_fines)
+
+ow_n
+ow_pct
+ow_total
+ow_fines_pct
+```
+
+Data Takeaway: `r ow_n` people (`r ow_pct`% of everyone cited) still owe fines to the city, totaling `r ow_total`. That's `r ow_fines_pct`% of all fines.
+
+### Fines paid, not time served
+
+#### Some fines paid
+
+How many people have paid at least some of their fines when time_served = "NO"?
+
+```{r}
+paid_some_not_credit <- individual_fines |>
+  filter(fines_paid_not_credit > 0) |>
+  summarise(people_paid_some_fines = n(),
+            paid_fines_not_credit_total = sum(fines_paid_not_credit),
+            percent_of_people = round(people_paid_some_fines / total_people * 100, 1),
+            percent_of_fines = round(paid_fines_not_credit_total / total_fined_amount * 100, 1))
+
+paid_some_not_credit
+```
+
+#### All fines paid, no dismissals
+
+How many people have paid all of their fines when time_served = "NO", with no help from dismissals?
+
+```{r}
+paid_all_not_credit <- individual_fines |>
+  filter(total_fined > 0,
+         fines_paid_not_credit == total_fined) |>
+  summarise(people_paid_all_fines = n(),
+            paid_fines_not_credit_total = sum(fines_paid_not_credit),
+            percent_of_people = round(people_paid_all_fines / total_people * 100, 1),
+            percent_of_fines = round(paid_fines_not_credit_total / total_fined_amount * 100, 1))
+
+paid_all_not_credit
+```
+
+```{r}
+#| label: takeaway-values-paid-not-credit
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## people who paid at least some, the amount and its share of all fines
+pn_some_n <- paid_some_not_credit |> pull(people_paid_some_fines) |> fmt_num()
+pn_some_total <- paid_some_not_credit |> pull(paid_fines_not_credit_total) |> fmt_money()
+pn_some_pct <- paid_some_not_credit |> pull(percent_of_fines)
+
+## people who paid everything, with no dismissals
+pn_all_n <- paid_all_not_credit |> pull(people_paid_all_fines) |> fmt_num()
+
+pn_some_n
+pn_some_total
+pn_some_pct
+pn_all_n
+```
+
+Data Takeaway: `r pn_some_n` people have paid at least some of their fines on citations without credit for time served (time_served = "NO"), totaling `r pn_some_total`, or `r pn_some_pct`% of all fines. `r pn_all_n` of them paid off all of their fines this way, with none dismissed.
+
+### Fines paid, time served
+
+#### Some fines paid
+
+How many people have paid at least some of their fines when time_served = "YES"?
+
+```{r}
+paid_some_credit <- individual_fines |>
+  filter(fines_paid_served_credit > 0) |>
+  summarise(people_paid_some_fines = n(),
+            paid_fines_credit_total = sum(fines_paid_served_credit),
+            percent_of_people = round(people_paid_some_fines / total_people * 100, 1),
+            percent_of_fines = round(paid_fines_credit_total / total_fined_amount * 100, 1))
+
+paid_some_credit
+```
+
+#### All fines paid, no dismissals
+
+How many people have paid all of their fines when time_served = "YES", with no help from dismissals?
+
+```{r}
+paid_all_credit <- individual_fines |>
+  filter(total_fined > 0,
+         fines_paid_served_credit == total_fined) |>
+  summarise(people_paid_all_fines = n(),
+            paid_fines_credit_total = sum(fines_paid_served_credit),
+            percent_of_people = round(people_paid_all_fines / total_people * 100, 1),
+            percent_of_fines = round(paid_fines_credit_total / total_fined_amount * 100, 1))
+
+paid_all_credit
+```
+
+```{r}
+#| label: takeaway-values-paid-credit
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## people who paid at least some, the amount and its share of all fines
+pt_some_n <- paid_some_credit |> pull(people_paid_some_fines) |> fmt_num()
+pt_some_total <- paid_some_credit |> pull(paid_fines_credit_total) |> fmt_money()
+pt_some_pct <- paid_some_credit |> pull(percent_of_fines)
+
+## people who paid everything, with no dismissals
+pt_all_n <- paid_all_credit |> pull(people_paid_all_fines) |> fmt_num()
+
+pt_some_n
+pt_some_total
+pt_some_pct
+pt_all_n
+```
+
+Data Takeaway: `r pt_some_n` people have paid at least some of their fines on citations with credit for time served (time_served = "YES"), totaling `r pt_some_total`, or `r pt_some_pct`% of all fines. `r pt_all_n` of them paid off all of their fines this way, with none dismissed.
+
+### Fines dismissed
+
+#### Some dismissed
+
+How many people have had at least some of their fines dismissed?
+
+```{r}
+some_dismissed <- individual_fines |>
+  filter(total_fines_dismissed > 0) |>
+  summarise(people_some_dismissed_fines = n(),
+            total_dismissed = sum(total_fines_dismissed),
+            percent_of_people = round(people_some_dismissed_fines / total_people * 100, 1),
+            percent_of_fines = round(total_dismissed / total_fined_amount * 100, 1))
+
+some_dismissed
+```
+
+#### All dismissed
+
+How many people have had all of their fines dismissed?
+
+```{r}
+all_dismissed <- individual_fines |>
+  filter(total_fines_dismissed > 0,
+         total_fines_dismissed == total_fined) |>
+  summarise(people_all_dismissed_fines = n(),
+            total_dismissed = sum(total_fines_dismissed),
+            percent_of_people = round(people_all_dismissed_fines / total_people * 100, 1),
+            percent_of_fines = round(total_dismissed / total_fined_amount * 100, 1))
+
+all_dismissed
+```
+
+```{r}
+#| label: takeaway-values-dismissed
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## people with some or all fines dismissed
+ds_some_n <- some_dismissed |> pull(people_some_dismissed_fines) |> fmt_num()
+ds_all_n <- all_dismissed |> pull(people_all_dismissed_fines) |> fmt_num()
+
+## amount dismissed, and its share of all fines
+ds_total <- some_dismissed |> pull(total_dismissed) |> fmt_money()
+ds_pct <- some_dismissed |> pull(percent_of_fines)
+
+ds_some_n
+ds_all_n
+ds_total
+ds_pct
+```
+
+Data Takeaway: `r ds_some_n` people have had at least some of their fines dismissed, and `r ds_all_n` have had all of them dismissed. Dismissed fines total `r ds_total`, or `r ds_pct`% of all fines.
+
+## Jail time
+
+### Credit time served
+
+This uses judgment year, since it's about when the judgment was given. It uses `unhoused` rather than `unhoused_distinct`, because each repeated case received its own judgment.
+
+```{r}
+jail_judgments <- unhoused |>
+  filter(jud_yr %in% jail_years)
+```
+
+#### Credit time served judgments by person
+
+```{r}
+credit_by_person <- jail_judgments |>
+  group_by(refined_name) |>
+  summarise(credit_jail_judgments = sum(time_served == "YES", na.rm = TRUE)) |>
+  filter(credit_jail_judgments > 0) |>
+  arrange(desc(credit_jail_judgments))
+
+credit_by_person
+```
+
+#### Distinct judgment dates
+
+Courts often rule on several citations for the same person on one day. This counts the separate days each person received a CREDIT TIME SERVED judgment, for people with more than one.
+
+```{r}
+credit_days_by_person <- jail_judgments |>
+  filter(time_served == "YES") |>
+  distinct(refined_name, judgment_date) |>
+  group_by(refined_name) |>
+  summarise(credit_jail_judgment_days = n()) |>
+  filter(credit_jail_judgment_days > 1) |>
+  arrange(desc(credit_jail_judgment_days))
+
+credit_days_by_person
+```
+
+#### By year
+
+```{r}
+credit_by_year <- jail_judgments |>
+  filter(time_served == "YES") |>
+  group_by(jud_yr) |>
+  summarise(credit_judgments = n(),
+            people = n_distinct(refined_name),
+            judgment_days = n_distinct(judgment_date))
+
+credit_by_year
+```
+
+```{r}
+#| label: takeaway-values-jail
+#| echo: false
+#| output: false
+
+## This powers the takeaway with current values.
+
+## years covered and date of the last judgment
+jl_years <- paste(jail_years, collapse = " and ")
+jl_end <- jail_judgments |> pull(judgment_date) |> max(na.rm = TRUE) |> fmt_date()
+
+## people with any judgment in those years
+jl_people <- jail_judgments |> pull(refined_name) |> n_distinct() |> fmt_num()
+
+## people with at least one, and more than one, CREDIT TIME SERVED judgment
+jl_once <- credit_by_person |> nrow() |> fmt_num()
+jl_multiple <- credit_by_person |> filter(credit_jail_judgments > 1) |> nrow() |> fmt_num()
+
+## distinct judgment days for everyone with a CREDIT TIME SERVED judgment
+## (counted here because credit_days_by_person only keeps people with more than one)
+jl_days <- jail_judgments |>
+  filter(time_served == "YES") |>
+  distinct(refined_name, judgment_date) |>
+  count(refined_name, name = "days")
+
+## top two people, with their distinct judgment dates
+jl_top <- credit_by_person |>
+  slice_head(n = 2) |>
+  left_join(jl_days, by = "refined_name")
+
+jl_p1_name <- jl_top |> slice(1) |> pull(refined_name) |> str_to_title()
+jl_p1_n <- jl_top |> slice(1) |> pull(credit_jail_judgments)
+jl_p1_days <- jl_top |> slice(1) |> pull(days)
+
+## same values for 2nd place
+jl_p2_name <- jl_top |> slice(2) |> pull(refined_name) |> str_to_title()
+jl_p2_n <- jl_top |> slice(2) |> pull(credit_jail_judgments)
+jl_p2_days <- jl_top |> slice(2) |> pull(days)
+
+## one sentence per year from the by-year table
+jl_by_year <- credit_by_year |>
+  mutate(sentence = str_glue("In {jud_yr}, there were {fmt_num(credit_judgments)} CREDIT TIME SERVED judgments for {fmt_num(people)} people on {fmt_num(judgment_days)} separate days.")) |>
+  pull(sentence) |>
+  paste(collapse = " ")
+
+jl_years
+jl_end
+jl_people
+jl_once
+jl_multiple
+jl_top
+jl_by_year
+```
+
+Data Takeaway: Of the `r jl_people` people who received any judgment in `r jl_years`, `r jl_once` received at least one CREDIT TIME SERVED judgment, and `r jl_multiple` received more than one. These judgments run through `r jl_end`.
+
+Data Takeaway: `r jl_p1_name` received the most CREDIT TIME SERVED judgments, with `r jl_p1_n` across `r jl_p1_days` separate judgment dates. That's more than `r jl_p2_name`, who received `r jl_p2_n` across `r jl_p2_days` dates.
+
+Data Takeaway: `r jl_by_year`
+
+What to look for: The latest year is probably not complete, so compare people and judgment days per month rather than the yearly totals. In the by-person tables, a big gap between judgments and separate days means several citations were handled in one court date.
