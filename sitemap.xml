@@ -2,14 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://utdata.github.io/houston-unhoused/index.html</loc>
-    <lastmod>2026-03-13T20:35:19.655Z</lastmod>
+    <lastmod>2026-12-03T13:32:56.129Z</lastmod>
   </url>
   <url>
-    <loc>https://utdata.github.io/houston-unhoused/01-cleaning.html</loc>
-    <lastmod>2026-02-02T05:31:08.281Z</lastmod>
+    <loc>https://utdata.github.io/houston-unhoused/03-cleaning.html</loc>
+    <lastmod>2026-12-03T13:32:26.462Z</lastmod>
   </url>
   <url>
-    <loc>https://utdata.github.io/houston-unhoused/02-analysis.html</loc>
-    <lastmod>2026-03-13T20:29:55.208Z</lastmod>
+    <loc>https://utdata.github.io/houston-unhoused/01-iteration.html</loc>
+    <lastmod>2026-12-03T13:39:59.065Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/houston-unhoused/02-iteration-analysis.html</loc>
+    <lastmod>2026-12-03T13:50:24.121Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/houston-unhoused/04-analysis.html</loc>
+    <lastmod>2026-12-03T13:32:45.457Z</lastmod>
   </url>
 </urlset>

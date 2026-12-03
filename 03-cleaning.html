@@ -2,17 +2,23 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.32">
+<meta name="generator" content="quarto-1.10.19">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>Cleaning – Houston Unhoused</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -71,10 +77,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-30950e57ca2d683c179b59b95dd53cbb.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-6e268169e3b58a97b39eb04411ed87c3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -118,7 +124,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-cleaning.html">Cleaning</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-cleaning.html">Cleaning</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -151,13 +157,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./01-cleaning.html" class="sidebar-item-text sidebar-link active">
+  <a href="./01-iteration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cleaning Iteration</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-iteration-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis Iteration</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-cleaning.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text">Cleaning</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./02-analysis.html" class="sidebar-item-text sidebar-link">
+  <a href="./04-analysis.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Analysis</span></a>
   </div>
 </li>
@@ -173,45 +191,45 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#goals-of-this-notebook" id="toc-goals-of-this-notebook" class="nav-link active" data-scroll-target="#goals-of-this-notebook">Goals of this notebook</a></li>
   <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup">Setup</a></li>
-  <li><a href="#importing" id="toc-importing" class="nav-link" data-scroll-target="#importing">1. Importing</a></li>
-  <li><a href="#merging-data-sets" id="toc-merging-data-sets" class="nav-link" data-scroll-target="#merging-data-sets">2. Merging data sets</a>
+  <li><a href="#importing" id="toc-importing" class="nav-link" data-scroll-target="#importing">Importing</a></li>
+  <li><a href="#merging-data-sets" id="toc-merging-data-sets" class="nav-link" data-scroll-target="#merging-data-sets">Merging data sets</a>
   <ul class="collapse">
-  <li><a href="#evaluating-merge-readiness" id="toc-evaluating-merge-readiness" class="nav-link" data-scroll-target="#evaluating-merge-readiness">2.1 Evaluating merge readiness</a></li>
-  <li><a href="#cleaning-names" id="toc-cleaning-names" class="nav-link" data-scroll-target="#cleaning-names">2.3 Cleaning names</a></li>
-  <li><a href="#preparing-to-merge" id="toc-preparing-to-merge" class="nav-link" data-scroll-target="#preparing-to-merge">2.4 Preparing to merge</a></li>
-  <li><a href="#merging-sheets" id="toc-merging-sheets" class="nav-link" data-scroll-target="#merging-sheets">2.5 Merging sheets</a></li>
+  <li><a href="#evaluating-merge-readiness" id="toc-evaluating-merge-readiness" class="nav-link" data-scroll-target="#evaluating-merge-readiness">Evaluating merge readiness</a></li>
+  <li><a href="#cleaning-names" id="toc-cleaning-names" class="nav-link" data-scroll-target="#cleaning-names">Cleaning names</a></li>
+  <li><a href="#preparing-to-merge" id="toc-preparing-to-merge" class="nav-link" data-scroll-target="#preparing-to-merge">Preparing to merge</a></li>
+  <li><a href="#merging-sheets" id="toc-merging-sheets" class="nav-link" data-scroll-target="#merging-sheets">Merging sheets</a></li>
   </ul></li>
-  <li><a href="#remove-duplicate-rows" id="toc-remove-duplicate-rows" class="nav-link" data-scroll-target="#remove-duplicate-rows">3. Remove duplicate rows</a>
+  <li><a href="#remove-duplicate-rows" id="toc-remove-duplicate-rows" class="nav-link" data-scroll-target="#remove-duplicate-rows">Remove duplicate rows</a>
   <ul class="collapse">
-  <li><a href="#finding-dupes" id="toc-finding-dupes" class="nav-link" data-scroll-target="#finding-dupes">3.1 Finding dupes</a></li>
-  <li><a href="#removing-dupes" id="toc-removing-dupes" class="nav-link" data-scroll-target="#removing-dupes">3.2 Removing dupes</a></li>
+  <li><a href="#finding-dupes" id="toc-finding-dupes" class="nav-link" data-scroll-target="#finding-dupes">Finding dupes</a></li>
+  <li><a href="#removing-dupes" id="toc-removing-dupes" class="nav-link" data-scroll-target="#removing-dupes">Removing dupes</a></li>
   </ul></li>
-  <li><a href="#geocoding" id="toc-geocoding" class="nav-link" data-scroll-target="#geocoding">4. Geocoding</a>
+  <li><a href="#geocoding" id="toc-geocoding" class="nav-link" data-scroll-target="#geocoding">Geocoding</a>
   <ul class="collapse">
-  <li><a href="#reformatting-addresses" id="toc-reformatting-addresses" class="nav-link" data-scroll-target="#reformatting-addresses">4.1 Reformatting addresses</a></li>
-  <li><a href="#geocoding-sets-1-4" id="toc-geocoding-sets-1-4" class="nav-link" data-scroll-target="#geocoding-sets-1-4">4.2 Geocoding sets 1-4</a></li>
-  <li><a href="#geocoding-set-5" id="toc-geocoding-set-5" class="nav-link" data-scroll-target="#geocoding-set-5">4.3 Geocoding set 5</a></li>
-  <li><a href="#merging" id="toc-merging" class="nav-link" data-scroll-target="#merging">4.4 Merging</a></li>
-  <li><a href="#removing-duplicates" id="toc-removing-duplicates" class="nav-link" data-scroll-target="#removing-duplicates">4.5 Removing duplicates</a></li>
+  <li><a href="#reformatting-addresses" id="toc-reformatting-addresses" class="nav-link" data-scroll-target="#reformatting-addresses">Reformatting addresses</a></li>
+  <li><a href="#geocoding-sets-1-4" id="toc-geocoding-sets-1-4" class="nav-link" data-scroll-target="#geocoding-sets-1-4">Geocoding sets 1-4</a></li>
+  <li><a href="#geocoding-set-5" id="toc-geocoding-set-5" class="nav-link" data-scroll-target="#geocoding-set-5">Geocoding set 5</a></li>
+  <li><a href="#merging" id="toc-merging" class="nav-link" data-scroll-target="#merging">Merging</a></li>
+  <li><a href="#removing-duplicates" id="toc-removing-duplicates" class="nav-link" data-scroll-target="#removing-duplicates">Removing duplicates</a></li>
   </ul></li>
-  <li><a href="#openrefine" id="toc-openrefine" class="nav-link" data-scroll-target="#openrefine">5. OpenRefine</a>
+  <li><a href="#openrefine" id="toc-openrefine" class="nav-link" data-scroll-target="#openrefine">OpenRefine</a>
   <ul class="collapse">
-  <li><a href="#exporting-for-openrefine" id="toc-exporting-for-openrefine" class="nav-link" data-scroll-target="#exporting-for-openrefine">5.1 Exporting for OpenRefine</a></li>
-  <li><a href="#importing-from-open-refine" id="toc-importing-from-open-refine" class="nav-link" data-scroll-target="#importing-from-open-refine">5.2 Importing from OpenRefine</a></li>
+  <li><a href="#exporting-for-openrefine" id="toc-exporting-for-openrefine" class="nav-link" data-scroll-target="#exporting-for-openrefine">Exporting for OpenRefine</a></li>
+  <li><a href="#importing-from-open-refine" id="toc-importing-from-open-refine" class="nav-link" data-scroll-target="#importing-from-open-refine">Importing from OpenRefine</a></li>
   </ul></li>
-  <li><a href="#fixing-and-grouping-dates" id="toc-fixing-and-grouping-dates" class="nav-link" data-scroll-target="#fixing-and-grouping-dates">6. Fixing and grouping dates</a>
+  <li><a href="#fixing-and-grouping-dates" id="toc-fixing-and-grouping-dates" class="nav-link" data-scroll-target="#fixing-and-grouping-dates">Fixing and grouping dates</a>
   <ul class="collapse">
-  <li><a href="#fixing-data-types" id="toc-fixing-data-types" class="nav-link" data-scroll-target="#fixing-data-types">6.1 Fixing data types</a></li>
-  <li><a href="#grouping-by-date" id="toc-grouping-by-date" class="nav-link" data-scroll-target="#grouping-by-date">6.2 Grouping by date</a></li>
+  <li><a href="#fixing-data-types" id="toc-fixing-data-types" class="nav-link" data-scroll-target="#fixing-data-types">Fixing data types</a></li>
+  <li><a href="#grouping-by-date" id="toc-grouping-by-date" class="nav-link" data-scroll-target="#grouping-by-date">Grouping by date</a></li>
   </ul></li>
-  <li><a href="#creating-and-renaming-final-columns" id="toc-creating-and-renaming-final-columns" class="nav-link" data-scroll-target="#creating-and-renaming-final-columns">7. Creating and renaming final columns</a>
+  <li><a href="#creating-and-renaming-final-columns" id="toc-creating-and-renaming-final-columns" class="nav-link" data-scroll-target="#creating-and-renaming-final-columns">Creating and renaming final columns</a>
   <ul class="collapse">
-  <li><a href="#whitmire-flag" id="toc-whitmire-flag" class="nav-link" data-scroll-target="#whitmire-flag">7.1 Whitmire flag</a></li>
-  <li><a href="#violation-flag" id="toc-violation-flag" class="nav-link" data-scroll-target="#violation-flag">7.2 Violation flag</a></li>
-  <li><a href="#amount-fined" id="toc-amount-fined" class="nav-link" data-scroll-target="#amount-fined">7.3 Amount fined</a></li>
-  <li><a href="#renaming-and-selecting-columns" id="toc-renaming-and-selecting-columns" class="nav-link" data-scroll-target="#renaming-and-selecting-columns">7.4 Renaming and selecting columns</a></li>
+  <li><a href="#whitmire-flag" id="toc-whitmire-flag" class="nav-link" data-scroll-target="#whitmire-flag">Whitmire flag</a></li>
+  <li><a href="#violation-flag" id="toc-violation-flag" class="nav-link" data-scroll-target="#violation-flag">Violation flag</a></li>
+  <li><a href="#amount-fined" id="toc-amount-fined" class="nav-link" data-scroll-target="#amount-fined">Amount fined</a></li>
+  <li><a href="#renaming-and-selecting-columns" id="toc-renaming-and-selecting-columns" class="nav-link" data-scroll-target="#renaming-and-selecting-columns">Renaming and selecting columns</a></li>
   </ul></li>
-  <li><a href="#exporting" id="toc-exporting" class="nav-link" data-scroll-target="#exporting">8. Exporting</a></li>
+  <li><a href="#exporting" id="toc-exporting" class="nav-link" data-scroll-target="#exporting">Exporting</a></li>
   </ul>
 </nav>
     </div>
@@ -237,6 +255,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>This page needs updates
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For this report draft we wanted to:</p>
+<ul>
+<li>Make data updates easier and more clear to complete</li>
+<li>Have our Analysis page update as the data updates instead of “hard coding” our takeaways.</li>
+<li>Have our reports concentrate on the most important data points.</li>
+</ul>
+<p>As such, this page has not yet been updated (or may be discarded). We’ll do so once we’ve received feedback on our work so far.</p>
+</div>
+</div>
 <section id="goals-of-this-notebook" class="level2">
 <h2 class="anchored" data-anchor-id="goals-of-this-notebook">Goals of this notebook</h2>
 <ol type="1">
@@ -253,42 +290,42 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringr)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="importing" class="level2">
-<h2 class="anchored" data-anchor-id="importing">1. Importing</h2>
+<h2 class="anchored" data-anchor-id="importing">Importing</h2>
 <p>Data set 1.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_1 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">read_excel</span>(<span class="st">"data-raw/unhoused-raw-1.xlsx"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_1 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">read_excel</span>(<span class="st">"data-raw/unhoused-raw-1.xlsx"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Data set 2.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_2 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">read_excel</span>(<span class="st">"data-raw/unhoused-raw-2.xlsx"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_2 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">read_excel</span>(<span class="st">"data-raw/unhoused-raw-2.xlsx"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Data set 3.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_3 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">read_excel</span>(<span class="st">"data-raw/unhoused-raw-3.xlsx"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_3 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">read_excel</span>(<span class="st">"data-raw/unhoused-raw-3.xlsx"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Data set 4.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_4 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">read_excel</span>(<span class="st">"data-raw/unhoused-raw-4.xlsx"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_4 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">read_excel</span>(<span class="st">"data-raw/unhoused-raw-4.xlsx"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Data set 5.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_5 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">read_excel</span>(<span class="st">"data-raw/unhoused-raw-5.xlsx"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_5 <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">read_excel</span>(<span class="st">"data-raw/unhoused-raw-5.xlsx"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="merging-data-sets" class="level2">
-<h2 class="anchored" data-anchor-id="merging-data-sets">2. Merging data sets</h2>
+<h2 class="anchored" data-anchor-id="merging-data-sets">Merging data sets</h2>
 <section id="evaluating-merge-readiness" class="level3">
-<h3 class="anchored" data-anchor-id="evaluating-merge-readiness">2.1 Evaluating merge readiness</h3>
+<h3 class="anchored" data-anchor-id="evaluating-merge-readiness">Evaluating merge readiness</h3>
 <p>Ensuring column names match.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_1 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_1 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 28,603
 Columns: 15
@@ -308,7 +345,7 @@ $ Judgment_Date               &lt;dttm&gt; 2016-09-10, 2016-02-24, 2016-02-24, 2
 $ Judgment                    &lt;chr&gt; "CASE DISMISSED - OFFICER NOT PRESENT", "C…
 $ Disposition                 &lt;chr&gt; "DISMISSED AT TRIAL", "DISMISSED AT TRIAL"…</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 344
 Columns: 15
@@ -328,7 +365,7 @@ $ `Judgment Date`               &lt;dttm&gt; 2025-09-11, 2025-09-19, 2025-09-24,
 $ Judgment                      &lt;chr&gt; "FAILURE TO APPEAR", "FAILURE TO APPEAR"…
 $ Disposition                   &lt;chr&gt; "UNDISPOSED", "UNDISPOSED", "UNDISPOSED"…</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_3 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_3 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,136
 Columns: 15
@@ -348,7 +385,7 @@ $ `Judgment Date`               &lt;dttm&gt; 2025-07-16, 2025-10-06, 2025-10-06,
 $ Judgment                      &lt;chr&gt; "CREDIT TIME SERVED", "TRIAL (NON JURY)"…
 $ Disposition                   &lt;chr&gt; "GUILTY TRIAL BY JUDGE", "UNDISPOSED", "…</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_4 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_4 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 528
 Columns: 15
@@ -368,7 +405,7 @@ $ `Judgment Date`               &lt;dttm&gt; 2025-11-18, 2025-11-19, 2025-11-20,
 $ Judgment                      &lt;chr&gt; "TRIAL (NON JURY)", "FAILURE TO APPEAR",…
 $ Disposition                   &lt;chr&gt; "UNDISPOSED", "UNDISPOSED", "UNDISPOSED"…</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_5 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>unhoused_raw_5 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,015
 Columns: 15
@@ -391,15 +428,15 @@ $ Disposition                   &lt;chr&gt; "UNDISPOSED", "UNDISPOSED", "GUILTY 
 </div>
 </section>
 <section id="cleaning-names" class="level3">
-<h3 class="anchored" data-anchor-id="cleaning-names">2.3 Cleaning names</h3>
+<h3 class="anchored" data-anchor-id="cleaning-names">Cleaning names</h3>
 <section id="data-set-1" class="level4">
-<h4 class="anchored" data-anchor-id="data-set-1">2.3.1 Data set 1</h4>
+<h4 class="anchored" data-anchor-id="data-set-1">Data set 1</h4>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>unhoused_names_1 <span class="ot">&lt;-</span> unhoused_raw_1 <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>unhoused_names_1 <span class="ot">&lt;-</span> unhoused_raw_1 <span class="sc">|&gt;</span> </span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">defendant_address =</span> Defendent_Address) <span class="sc">|&gt;</span> <span class="co"># this was misspelled</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>()</span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>unhoused_names_1 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>unhoused_names_1 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 28,603
 Columns: 15
@@ -422,12 +459,12 @@ $ disposition                 &lt;chr&gt; "DISMISSED AT TRIAL", "DISMISSED AT TR
 </div>
 </section>
 <section id="data-set-2" class="level4">
-<h4 class="anchored" data-anchor-id="data-set-2">2.3.2 Data set 2</h4>
+<h4 class="anchored" data-anchor-id="data-set-2">Data set 2</h4>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>unhoused_names_2 <span class="ot">&lt;-</span> unhoused_raw_2 <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>unhoused_names_2 <span class="ot">&lt;-</span> unhoused_raw_2 <span class="sc">|&gt;</span> </span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>()</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>unhoused_names_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>unhoused_names_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 344
 Columns: 15
@@ -450,12 +487,12 @@ $ disposition                 &lt;chr&gt; "UNDISPOSED", "UNDISPOSED", "UNDISPOSE
 </div>
 </section>
 <section id="data-set-3" class="level4">
-<h4 class="anchored" data-anchor-id="data-set-3">2.3.3 Data set 3</h4>
+<h4 class="anchored" data-anchor-id="data-set-3">Data set 3</h4>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>unhoused_names_3 <span class="ot">&lt;-</span> unhoused_raw_3 <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>unhoused_names_3 <span class="ot">&lt;-</span> unhoused_raw_3 <span class="sc">|&gt;</span> </span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>()</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>unhoused_names_3 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>unhoused_names_3 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,136
 Columns: 15
@@ -478,12 +515,12 @@ $ disposition                 &lt;chr&gt; "GUILTY TRIAL BY JUDGE", "UNDISPOSED",
 </div>
 </section>
 <section id="data-set-4" class="level4">
-<h4 class="anchored" data-anchor-id="data-set-4">2.3.4 Data set 4</h4>
+<h4 class="anchored" data-anchor-id="data-set-4">Data set 4</h4>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>unhoused_names_4 <span class="ot">&lt;-</span> unhoused_raw_4 <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>unhoused_names_4 <span class="ot">&lt;-</span> unhoused_raw_4 <span class="sc">|&gt;</span> </span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>()</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>unhoused_names_4 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>unhoused_names_4 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 528
 Columns: 15
@@ -506,12 +543,12 @@ $ disposition                 &lt;chr&gt; "UNDISPOSED", "UNDISPOSED", "UNDISPOSE
 </div>
 </section>
 <section id="data-set-5" class="level4">
-<h4 class="anchored" data-anchor-id="data-set-5">2.3.5 Data set 5</h4>
+<h4 class="anchored" data-anchor-id="data-set-5">Data set 5</h4>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>unhoused_names_5 <span class="ot">&lt;-</span> unhoused_raw_5 <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>unhoused_names_5 <span class="ot">&lt;-</span> unhoused_raw_5 <span class="sc">|&gt;</span> </span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>()</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>unhoused_names_5 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>unhoused_names_5 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,015
 Columns: 15
@@ -535,12 +572,12 @@ $ disposition                 &lt;chr&gt; "UNDISPOSED", "UNDISPOSED", "GUILTY TR
 </section>
 </section>
 <section id="preparing-to-merge" class="level3">
-<h3 class="anchored" data-anchor-id="preparing-to-merge">2.4 Preparing to merge</h3>
+<h3 class="anchored" data-anchor-id="preparing-to-merge">Preparing to merge</h3>
 <section id="data-set-1-1" class="level4">
-<h4 class="anchored" data-anchor-id="data-set-1-1">2.4.1 Data set 1</h4>
+<h4 class="anchored" data-anchor-id="data-set-1-1">Data set 1</h4>
 <p>Fixing phone_number data type, fixing misspellings and adding data_origin column to data set 1.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_1 <span class="ot">&lt;-</span> unhoused_names_1 <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_1 <span class="ot">&lt;-</span> unhoused_names_1 <span class="sc">|&gt;</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">phone_number =</span> <span class="fu">as.character</span>(phone_number),</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">data_origin =</span> <span class="st">"unhoused_1"</span></span>
 <span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>         ) <span class="sc">|&gt;</span> </span>
@@ -548,7 +585,7 @@ $ disposition                 &lt;chr&gt; "UNDISPOSED", "UNDISPOSED", "GUILTY TR
 <span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">total_fine_amount_paid =</span> totla_fine_amount_paid,</span>
 <span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">total_fine_amount_dismissed =</span> totla_fine_amount_dismissed)</span>
 <span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_1 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_1 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 28,603
 Columns: 16
@@ -572,14 +609,14 @@ $ data_origin                 &lt;chr&gt; "unhoused_1", "unhoused_1", "unhoused_
 </div>
 </section>
 <section id="data-set-2-1" class="level4">
-<h4 class="anchored" data-anchor-id="data-set-2-1">2.4.2 Data set 2</h4>
+<h4 class="anchored" data-anchor-id="data-set-2-1">Data set 2</h4>
 <p>Adding data_origin column to data set 2 and renaming columns to match data set 1.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_2 <span class="ot">&lt;-</span> unhoused_names_2 <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_2 <span class="ot">&lt;-</span> unhoused_names_2 <span class="sc">|&gt;</span> </span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">data_origin =</span> <span class="st">"unhoused_2"</span>) <span class="sc">|&gt;</span> </span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">phone_number =</span> defendant_phone_number)</span>
 <span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 344
 Columns: 16
@@ -603,14 +640,14 @@ $ data_origin                 &lt;chr&gt; "unhoused_2", "unhoused_2", "unhoused_
 </div>
 </section>
 <section id="data-set-3-1" class="level4">
-<h4 class="anchored" data-anchor-id="data-set-3-1">2.4.3 Data set 3</h4>
+<h4 class="anchored" data-anchor-id="data-set-3-1">Data set 3</h4>
 <p>Adding data_origin column to data set 3 and renaming columns to match the other data sets.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_3 <span class="ot">&lt;-</span> unhoused_names_3 <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_3 <span class="ot">&lt;-</span> unhoused_names_3 <span class="sc">|&gt;</span> </span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">data_origin =</span> <span class="st">"unhoused_3"</span>) <span class="sc">|&gt;</span> </span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">phone_number =</span> defendant_phone_number)</span>
 <span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_3 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_3 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,136
 Columns: 16
@@ -634,15 +671,15 @@ $ data_origin                 &lt;chr&gt; "unhoused_3", "unhoused_3", "unhoused_
 </div>
 </section>
 <section id="data-set-4-1" class="level4">
-<h4 class="anchored" data-anchor-id="data-set-4-1">2.4.4 Data set 4</h4>
+<h4 class="anchored" data-anchor-id="data-set-4-1">Data set 4</h4>
 <p>Fixing phone_number data type and adding data_origin column to data set 4. Renaming columns to match the other data sets.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_4 <span class="ot">&lt;-</span> unhoused_names_4 <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_4 <span class="ot">&lt;-</span> unhoused_names_4 <span class="sc">|&gt;</span> </span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">phone_number =</span> defendant_phone_number) <span class="sc">|&gt;</span> </span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">phone_number =</span> <span class="fu">as.character</span>(phone_number),</span>
 <span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">data_origin =</span> <span class="st">"unhoused_4"</span>)</span>
 <span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_4 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_4 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 528
 Columns: 16
@@ -666,15 +703,15 @@ $ data_origin                 &lt;chr&gt; "unhoused_4", "unhoused_4", "unhoused_
 </div>
 </section>
 <section id="data-set-5-1" class="level4">
-<h4 class="anchored" data-anchor-id="data-set-5-1">2.4.5 Data set 5</h4>
+<h4 class="anchored" data-anchor-id="data-set-5-1">Data set 5</h4>
 <p>Fixing phone_number data type and adding data_origin column to data set 5. Renaming columns to match the other data sets.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_5 <span class="ot">&lt;-</span> unhoused_names_5 <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_5 <span class="ot">&lt;-</span> unhoused_names_5 <span class="sc">|&gt;</span> </span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">phone_number =</span> defendant_phone_number) <span class="sc">|&gt;</span> </span>
 <span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">phone_number =</span> <span class="fu">as.character</span>(phone_number),</span>
 <span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">data_origin =</span> <span class="st">"unhoused_5"</span>)</span>
 <span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_5 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>unhoused_tidy_5 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,015
 Columns: 16
@@ -699,12 +736,12 @@ $ data_origin                 &lt;chr&gt; "unhoused_5", "unhoused_5", "unhoused_
 </section>
 </section>
 <section id="merging-sheets" class="level3">
-<h3 class="anchored" data-anchor-id="merging-sheets">2.5 Merging sheets</h3>
+<h3 class="anchored" data-anchor-id="merging-sheets">Merging sheets</h3>
 <p>Merging sheets.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>unhoused_merged <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(unhoused_tidy_1, unhoused_tidy_2, unhoused_tidy_3, unhoused_tidy_4, unhoused_tidy_5)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>unhoused_merged <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(unhoused_tidy_1, unhoused_tidy_2, unhoused_tidy_3, unhoused_tidy_4, unhoused_tidy_5)</span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>unhoused_merged <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>unhoused_merged <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,626
 Columns: 16
@@ -729,13 +766,13 @@ $ data_origin                 &lt;chr&gt; "unhoused_1", "unhoused_1", "unhoused_
 </section>
 </section>
 <section id="remove-duplicate-rows" class="level2">
-<h2 class="anchored" data-anchor-id="remove-duplicate-rows">3. Remove duplicate rows</h2>
+<h2 class="anchored" data-anchor-id="remove-duplicate-rows">Remove duplicate rows</h2>
 <section id="finding-dupes" class="level3">
-<h3 class="anchored" data-anchor-id="finding-dupes">3.1 Finding dupes</h3>
+<h3 class="anchored" data-anchor-id="finding-dupes">Finding dupes</h3>
 <p>This shows both duplicates, so there are actually 219 (438/2) pairs of duplicates.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>unhoused_merged <span class="sc">|&gt;</span> </span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>   <span class="fu">get_dupes</span>(<span class="sc">!</span><span class="fu">c</span>(data_origin, defendant_address))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>unhoused_merged <span class="sc">|&gt;</span> </span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>   <span class="fu">get_dupes</span>(<span class="sc">!</span><span class="fu">c</span>(data_origin, defendant_address))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -746,17 +783,17 @@ $ data_origin                 &lt;chr&gt; "unhoused_1", "unhoused_1", "unhoused_
 </div>
 </section>
 <section id="removing-dupes" class="level3">
-<h3 class="anchored" data-anchor-id="removing-dupes">3.2 Removing dupes</h3>
+<h3 class="anchored" data-anchor-id="removing-dupes">Removing dupes</h3>
 <p>Proof it worked: subtract the number of duplicate pairs (219) from the total number of rows (31,626), that is how many rows are outputted below (31,407).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>unhoused_no_dupes <span class="ot">&lt;-</span> unhoused_merged <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>unhoused_no_dupes <span class="ot">&lt;-</span> unhoused_merged <span class="sc">|&gt;</span></span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(data_origin)) <span class="sc">|&gt;</span> <span class="co"># distinct() keeps the first row between two duplicates, so arranging it in descending order by data_origin, it makes sure we keep the most recent row</span></span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(<span class="fu">across</span>(<span class="sc">!</span><span class="fu">c</span>(</span>
 <span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>    data_origin, </span>
 <span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>    defendant_address)),</span>
 <span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>unhoused_no_dupes <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>unhoused_no_dupes <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,407
 Columns: 16
@@ -781,16 +818,16 @@ $ data_origin                 &lt;chr&gt; "unhoused_5", "unhoused_5", "unhoused_
 </section>
 </section>
 <section id="geocoding" class="level2">
-<h2 class="anchored" data-anchor-id="geocoding">4. Geocoding</h2>
+<h2 class="anchored" data-anchor-id="geocoding">Geocoding</h2>
 <section id="reformatting-addresses" class="level3">
-<h3 class="anchored" data-anchor-id="reformatting-addresses">4.1 Reformatting addresses</h3>
+<h3 class="anchored" data-anchor-id="reformatting-addresses">Reformatting addresses</h3>
 <p>Reformatting addresses to prepare to geocode externally using geocodeio.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>unhoused_reformatted <span class="ot">&lt;-</span> unhoused_no_dupes <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>unhoused_reformatted <span class="ot">&lt;-</span> unhoused_no_dupes <span class="sc">|&gt;</span></span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">full_address =</span> <span class="fu">paste</span>(<span class="fu">str_remove</span>(offense_location, <span class="st">","</span>),</span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>                              <span class="st">"Houston, TX"</span>, <span class="at">sep =</span> <span class="st">", "</span>))</span>
 <span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>unhoused_reformatted <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>unhoused_reformatted <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,407
 Columns: 17
@@ -815,15 +852,15 @@ $ full_address                &lt;chr&gt; "400 MCKINNEY, Houston, TX", "400 MCKI
 </div>
 </section>
 <section id="geocoding-sets-1-4" class="level3">
-<h3 class="anchored" data-anchor-id="geocoding-sets-1-4">4.2 Geocoding sets 1-4</h3>
+<h3 class="anchored" data-anchor-id="geocoding-sets-1-4">Geocoding sets 1-4</h3>
 <section id="isolating-sets-1-4" class="level4">
-<h4 class="anchored" data-anchor-id="isolating-sets-1-4">4.2.1 Isolating sets 1-4</h4>
+<h4 class="anchored" data-anchor-id="isolating-sets-1-4">Isolating sets 1-4</h4>
 <p>Isolating data sets from 1-4 to geocode.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_1 <span class="ot">&lt;-</span> unhoused_reformatted <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_1 <span class="ot">&lt;-</span> unhoused_reformatted <span class="sc">|&gt;</span> </span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">c</span>(data_origin <span class="sc">==</span> <span class="st">"unhoused_5"</span>))</span>
 <span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_1 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_1 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 30,392
 Columns: 17
@@ -848,19 +885,19 @@ $ full_address                &lt;chr&gt; "8900 TOWN PARK DR., Houston, TX", "20
 </div>
 </section>
 <section id="exporting-pre-geocode-sets-1-4" class="level4">
-<h4 class="anchored" data-anchor-id="exporting-pre-geocode-sets-1-4">4.2.2 Exporting pre-geocode sets 1-4</h4>
+<h4 class="anchored" data-anchor-id="exporting-pre-geocode-sets-1-4">Exporting pre-geocode sets 1-4</h4>
 <p>Exporting data sets 1-4 to geocode in geocodio.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_1 <span class="sc">|&gt;</span></span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">"data-processed/unhoused-to-geocode-1.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_1 <span class="sc">|&gt;</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">"data-processed/unhoused-to-geocode-1.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="importing-geocoded" class="level4">
-<h4 class="anchored" data-anchor-id="importing-geocoded">4.2.3 Importing geocoded</h4>
+<h4 class="anchored" data-anchor-id="importing-geocoded">Importing geocoded</h4>
 <p>Importing the latest batch of geocoded data from geocodio and cleaning column names. <span class="citation" data-cites="NOTE">@NOTE</span>: There are more rows here than previously exported because this batch was geocoded before receiving fifth data set. unhoused_4 decreased in rows after introducing unhoused_5 because there was overlap between the two, and we kept most updated data in unhoused_5 — so no rows were lost, just transferred. This just means it will be necessary to remove duplicates again after merging in 4.4.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_1 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data-processed/unhoused-geocoded-1.csv"</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="co"># the new geocoded columns didn't have clean names</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_1 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data-processed/unhoused-geocoded-1.csv"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="co"># the new geocoded columns didn't have clean names</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning: One or more parsing issues, call `problems()` on your data frame for details,
 e.g.:
@@ -879,7 +916,7 @@ dttm  (2): offense_date, judgment_date
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_1 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_1 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 30,522
 Columns: 34
@@ -922,15 +959,15 @@ $ geocodio_source             &lt;chr&gt; "TIGER/Line® from the US Census Burea
 </section>
 </section>
 <section id="geocoding-set-5" class="level3">
-<h3 class="anchored" data-anchor-id="geocoding-set-5">4.3 Geocoding set 5</h3>
+<h3 class="anchored" data-anchor-id="geocoding-set-5">Geocoding set 5</h3>
 <section id="isolating-set-5" class="level4">
-<h4 class="anchored" data-anchor-id="isolating-set-5">4.2.1 Isolating set 5</h4>
+<h4 class="anchored" data-anchor-id="isolating-set-5">Isolating set 5</h4>
 <p>Isolating data set 5 to geocode.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_2 <span class="ot">&lt;-</span> unhoused_reformatted <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_2 <span class="ot">&lt;-</span> unhoused_reformatted <span class="sc">|&gt;</span> </span>
 <span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(data_origin <span class="sc">==</span> <span class="st">"unhoused_5"</span>)</span>
 <span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,015
 Columns: 17
@@ -955,19 +992,19 @@ $ full_address                &lt;chr&gt; "400 MCKINNEY, Houston, TX", "400 MCKI
 </div>
 </section>
 <section id="exporting-pre-geocode" class="level4">
-<h4 class="anchored" data-anchor-id="exporting-pre-geocode">4.2.2 Exporting pre-geocode</h4>
+<h4 class="anchored" data-anchor-id="exporting-pre-geocode">Exporting pre-geocode</h4>
 <p>Exporting data set 5 to geocode in geocodio.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_2 <span class="sc">|&gt;</span></span>
-<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">"data-processed/unhoused-to-geocode-2.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>unhoused_to_geocode_2 <span class="sc">|&gt;</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">"data-processed/unhoused-to-geocode-2.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="importing-geocoded-1" class="level4">
-<h4 class="anchored" data-anchor-id="importing-geocoded-1">4.2.3 Importing geocoded</h4>
+<h4 class="anchored" data-anchor-id="importing-geocoded-1">Importing geocoded</h4>
 <p>Importing geocoded data set 5 from geocodio and cleaning column names.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_2 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data-processed/unhoused-geocoded-2.csv"</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="co"># the new geocoded columns didn't have clean names</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_2 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data-processed/unhoused-geocoded-2.csv"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="co"># the new geocoded columns didn't have clean names</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Rows: 1015 Columns: 34
 ── Column specification ────────────────────────────────────────────────────────
@@ -980,7 +1017,7 @@ dttm  (2): offense_date, judgment_date
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,015
 Columns: 34
@@ -1023,16 +1060,16 @@ $ geocodio_source             &lt;chr&gt; "TIGER/Line® from the US Census Burea
 </section>
 </section>
 <section id="merging" class="level3">
-<h3 class="anchored" data-anchor-id="merging">4.4 Merging</h3>
+<h3 class="anchored" data-anchor-id="merging">Merging</h3>
 <p>Merging the latest batch of geocoded data with the rest of the data set.</p>
 <section id="preparing-to-merge-1" class="level4">
-<h4 class="anchored" data-anchor-id="preparing-to-merge-1">4.4.1 Preparing to merge</h4>
+<h4 class="anchored" data-anchor-id="preparing-to-merge-1">Preparing to merge</h4>
 <p>The data sets have mismatched phone_number data types, this fixes that.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_1_fixed <span class="ot">&lt;-</span> unhoused_geocoded_1 <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_1_fixed <span class="ot">&lt;-</span> unhoused_geocoded_1 <span class="sc">|&gt;</span> </span>
 <span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">phone_number =</span> <span class="fu">as.character</span>(phone_number))</span>
 <span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>         </span>
-<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_1_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_1_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 30,522
 Columns: 34
@@ -1074,11 +1111,11 @@ $ geocodio_source             &lt;chr&gt; "TIGER/Line® from the US Census Burea
 </div>
 </section>
 <section id="merging-1" class="level4">
-<h4 class="anchored" data-anchor-id="merging-1">4.4.2 Merging</h4>
+<h4 class="anchored" data-anchor-id="merging-1">Merging</h4>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_merged <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(unhoused_geocoded_1_fixed, unhoused_geocoded_2)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_merged <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(unhoused_geocoded_1_fixed, unhoused_geocoded_2)</span>
 <span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_merged <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()  </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_merged <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()  </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,537
 Columns: 34
@@ -1121,14 +1158,14 @@ $ geocodio_source             &lt;chr&gt; "TIGER/Line® from the US Census Burea
 </section>
 </section>
 <section id="removing-duplicates" class="level3">
-<h3 class="anchored" data-anchor-id="removing-duplicates">4.5 Removing duplicates</h3>
-<p>See 4.2.3 for explanation on why this is necessary again.</p>
+<h3 class="anchored" data-anchor-id="removing-duplicates">Removing duplicates</h3>
+<p>See for explanation on why this is necessary again.</p>
 <section id="finding-dupes-1" class="level4">
-<h4 class="anchored" data-anchor-id="finding-dupes-1">4.5.1 Finding dupes</h4>
+<h4 class="anchored" data-anchor-id="finding-dupes-1">Finding dupes</h4>
 <p>This shows both duplicates, so there are actually 130 (260/2) pairs of duplicates.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_merged <span class="sc">|&gt;</span> </span>
-<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>   <span class="fu">get_dupes</span>(<span class="sc">!</span><span class="fu">c</span>(data_origin, defendant_address))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_merged <span class="sc">|&gt;</span> </span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>   <span class="fu">get_dupes</span>(<span class="sc">!</span><span class="fu">c</span>(data_origin, defendant_address))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -1139,17 +1176,17 @@ $ geocodio_source             &lt;chr&gt; "TIGER/Line® from the US Census Burea
 </div>
 </section>
 <section id="removing-dupes-1" class="level4">
-<h4 class="anchored" data-anchor-id="removing-dupes-1">4.5.2 Removing dupes</h4>
+<h4 class="anchored" data-anchor-id="removing-dupes-1">Removing dupes</h4>
 <p>Proof it worked: subtract the number of duplicate pairs (130) from the total number of rows (31,537), that is how many rows are outputted below (31,407).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_no_dupes <span class="ot">&lt;-</span> unhoused_geocoded_merged <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_no_dupes <span class="ot">&lt;-</span> unhoused_geocoded_merged <span class="sc">|&gt;</span></span>
 <span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(data_origin)) <span class="sc">|&gt;</span> <span class="co"># distinct() keeps the first row between two duplicates, so arranging it in descending order by data_origin, it makes sure we keep the most recent row</span></span>
 <span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(<span class="fu">across</span>(<span class="sc">!</span><span class="fu">c</span>(</span>
 <span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>    data_origin, </span>
 <span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>    defendant_address)),</span>
 <span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_no_dupes <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>unhoused_geocoded_no_dupes <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,407
 Columns: 34
@@ -1193,16 +1230,16 @@ $ geocodio_source             &lt;chr&gt; "TIGER/Line® from the US Census Burea
 </section>
 </section>
 <section id="openrefine" class="level2">
-<h2 class="anchored" data-anchor-id="openrefine">5. OpenRefine</h2>
-<p>Exporting cleaned data to clean further in OpenRefine. Everything accomplished in OpenRefine is listed in section 5.2.</p>
+<h2 class="anchored" data-anchor-id="openrefine">OpenRefine</h2>
+<p>Exporting cleaned data to clean further in OpenRefine. Everything accomplished in OpenRefine is listed in the <a href="02-analysis.html#importing-from-open-refine">Importing from OpenRefine section</a>.</p>
 <section id="exporting-for-openrefine" class="level3">
-<h3 class="anchored" data-anchor-id="exporting-for-openrefine">5.1 Exporting for OpenRefine</h3>
+<h3 class="anchored" data-anchor-id="exporting-for-openrefine">Exporting for OpenRefine</h3>
 <p>Exporting clean data to clean more in OpenRefine.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>unhoused_to_refine <span class="ot">&lt;-</span> unhoused_geocoded_no_dupes <span class="sc">|&gt;</span> </span>
-<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">"data-processed/unhoused-to-refine.csv"</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>unhoused_to_refine <span class="ot">&lt;-</span> unhoused_geocoded_no_dupes <span class="sc">|&gt;</span> </span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">"data-processed/unhoused-to-refine-original.csv"</span>)</span>
 <span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>unhoused_to_refine <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>unhoused_to_refine <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,407
 Columns: 34
@@ -1244,7 +1281,7 @@ $ geocodio_source             &lt;chr&gt; "TIGER/Line® from the US Census Burea
 </div>
 </section>
 <section id="importing-from-open-refine" class="level3">
-<h3 class="anchored" data-anchor-id="importing-from-open-refine">5.2 Importing from OpenRefine</h3>
+<h3 class="anchored" data-anchor-id="importing-from-open-refine">Importing from OpenRefine</h3>
 <p>Importing data from OpenRefine. Here are the changes made:</p>
 <ul>
 <li>Clustered misspelled and varied names.</li>
@@ -1257,7 +1294,7 @@ $ geocodio_source             &lt;chr&gt; "TIGER/Line® from the US Census Burea
 <li>Created a column that standardizes violation descriptions, because starting in October 2025, CC940 and 941 have different violation descriptions than they previously did.</li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>unhoused_refined <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data-processed/unhoused-refined.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>unhoused_refined <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data-processed/unhoused-refined.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning: One or more parsing issues, call `problems()` on your data frame for details,
 e.g.:
@@ -1276,7 +1313,7 @@ dttm  (2): offense_date, judgment_date
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a>unhoused_refined <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a>unhoused_refined <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,391
 Columns: 39
@@ -1324,17 +1361,17 @@ $ geocodio_source               &lt;chr&gt; "TIGER/LINE® FROM THE US CENSUS BUR
 </section>
 </section>
 <section id="fixing-and-grouping-dates" class="level2">
-<h2 class="anchored" data-anchor-id="fixing-and-grouping-dates">6. Fixing and grouping dates</h2>
+<h2 class="anchored" data-anchor-id="fixing-and-grouping-dates">Fixing and grouping dates</h2>
 <section id="fixing-data-types" class="level3">
-<h3 class="anchored" data-anchor-id="fixing-data-types">6.1 Fixing data types</h3>
+<h3 class="anchored" data-anchor-id="fixing-data-types">Fixing data types</h3>
 <p>Changing offense_date and judgment_date data types from “dttm” to “date.”</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a>unhoused_data_types <span class="ot">&lt;-</span> unhoused_refined <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a>unhoused_data_types <span class="ot">&lt;-</span> unhoused_refined <span class="sc">|&gt;</span></span>
 <span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">offense_date =</span> <span class="fu">as_date</span>(offense_date),</span>
 <span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">judgment_date =</span> <span class="fu">as_date</span>(judgment_date),</span>
 <span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a>        )</span>
 <span id="cb73-5"><a href="#cb73-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb73-6"><a href="#cb73-6" aria-hidden="true" tabindex="-1"></a>unhoused_data_types <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb73-6"><a href="#cb73-6" aria-hidden="true" tabindex="-1"></a>unhoused_data_types <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,391
 Columns: 39
@@ -1381,9 +1418,9 @@ $ geocodio_source               &lt;chr&gt; "TIGER/LINE® FROM THE US CENSUS BUR
 </div>
 </section>
 <section id="grouping-by-date" class="level3">
-<h3 class="anchored" data-anchor-id="grouping-by-date">6.2 Grouping by date</h3>
+<h3 class="anchored" data-anchor-id="grouping-by-date">Grouping by date</h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>unhoused_grouped_dates <span class="ot">&lt;-</span> unhoused_data_types <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>unhoused_grouped_dates <span class="ot">&lt;-</span> unhoused_data_types <span class="sc">|&gt;</span> </span>
 <span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">off_yr =</span> <span class="fu">year</span>(offense_date), <span class="co"># offense year</span></span>
 <span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">off_mo =</span> <span class="fu">month</span>(offense_date), <span class="co"># offense month in numbers</span></span>
 <span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">off_mo_label =</span> <span class="fu">month</span>(offense_date, <span class="at">label =</span> <span class="cn">TRUE</span>), <span class="co"># offense month written</span></span>
@@ -1398,7 +1435,7 @@ $ geocodio_source               &lt;chr&gt; "TIGER/LINE® FROM THE US CENSUS BUR
 <span id="cb75-13"><a href="#cb75-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">jud_floor_yr =</span> <span class="fu">floor_date</span>(judgment_date, <span class="st">"year"</span>)</span>
 <span id="cb75-14"><a href="#cb75-14" aria-hidden="true" tabindex="-1"></a>         )</span>
 <span id="cb75-15"><a href="#cb75-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb75-16"><a href="#cb75-16" aria-hidden="true" tabindex="-1"></a>unhoused_grouped_dates <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb75-16"><a href="#cb75-16" aria-hidden="true" tabindex="-1"></a>unhoused_grouped_dates <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,391
 Columns: 51
@@ -1458,16 +1495,16 @@ $ jud_floor_yr                  &lt;date&gt; 2025-01-01, 2025-01-01, 2026-01-01,
 </section>
 </section>
 <section id="creating-and-renaming-final-columns" class="level2">
-<h2 class="anchored" data-anchor-id="creating-and-renaming-final-columns">7. Creating and renaming final columns</h2>
+<h2 class="anchored" data-anchor-id="creating-and-renaming-final-columns">Creating and renaming final columns</h2>
 <p>Creating columns to indicate whether a case is form before/after Whitmire’s term began, what type of violation ordinance a violation code is, and a column detailing the amount fined. The final step also renames and selects final columns.</p>
 <section id="whitmire-flag" class="level3">
-<h3 class="anchored" data-anchor-id="whitmire-flag">7.1 Whitmire flag</h3>
+<h3 class="anchored" data-anchor-id="whitmire-flag">Whitmire flag</h3>
 <p>Whitmire’s term began in January 2024. These columns are separated into offense and judgment because there may be cases where a citation was given before Whitmire’s term began, but didn’t receive a judgment until after.</p>
 <section id="offense-date" class="level4">
-<h4 class="anchored" data-anchor-id="offense-date">7.1.2 Offense date</h4>
+<h4 class="anchored" data-anchor-id="offense-date">Offense date</h4>
 <p>Creating a column indicating whether an offense occurred before or after Whitmire’s term began.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>unhoused_whitmire_offense <span class="ot">&lt;-</span> unhoused_grouped_dates <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>unhoused_whitmire_offense <span class="ot">&lt;-</span> unhoused_grouped_dates <span class="sc">|&gt;</span></span>
 <span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">whitmire_offense =</span> <span class="fu">if_else</span>( <span class="co">#if_else function creates a new column based on its argument. it instructs that if the argument is true, use "before," if it's false, use "after." this makes sure we include Jan. 1 2024 in "after"</span></span>
 <span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>      offense_date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"2024-01-01"</span>),</span>
@@ -1476,7 +1513,7 @@ $ jud_floor_yr                  &lt;date&gt; 2025-01-01, 2025-01-01, 2026-01-01,
 <span id="cb77-7"><a href="#cb77-7" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb77-8"><a href="#cb77-8" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb77-9"><a href="#cb77-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb77-10"><a href="#cb77-10" aria-hidden="true" tabindex="-1"></a>unhoused_whitmire_offense <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb77-10"><a href="#cb77-10" aria-hidden="true" tabindex="-1"></a>unhoused_whitmire_offense <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,391
 Columns: 52
@@ -1536,10 +1573,10 @@ $ whitmire_offense              &lt;chr&gt; "AFTER WHITMIRE", "AFTER WHITMIRE", 
 </div>
 </section>
 <section id="judgment-date" class="level4">
-<h4 class="anchored" data-anchor-id="judgment-date">7.1.2 Judgment date</h4>
+<h4 class="anchored" data-anchor-id="judgment-date">Judgment date</h4>
 <p>Creating a column indicating whether a judgment occurred before or after Whitmire’s term began.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>unhoused_whitmire_judgment <span class="ot">&lt;-</span> unhoused_whitmire_offense <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>unhoused_whitmire_judgment <span class="ot">&lt;-</span> unhoused_whitmire_offense <span class="sc">|&gt;</span></span>
 <span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">whitmire_judgment =</span> <span class="fu">if_else</span>(</span>
 <span id="cb79-4"><a href="#cb79-4" aria-hidden="true" tabindex="-1"></a>      judgment_date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"2024-01-01"</span>),</span>
@@ -1548,7 +1585,7 @@ $ whitmire_offense              &lt;chr&gt; "AFTER WHITMIRE", "AFTER WHITMIRE", 
 <span id="cb79-7"><a href="#cb79-7" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb79-8"><a href="#cb79-8" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb79-9"><a href="#cb79-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb79-10"><a href="#cb79-10" aria-hidden="true" tabindex="-1"></a>unhoused_whitmire_judgment <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb79-10"><a href="#cb79-10" aria-hidden="true" tabindex="-1"></a>unhoused_whitmire_judgment <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,391
 Columns: 53
@@ -1610,10 +1647,10 @@ $ whitmire_judgment             &lt;chr&gt; "AFTER WHITMIRE", "AFTER WHITMIRE", 
 </section>
 </section>
 <section id="violation-flag" class="level3">
-<h3 class="anchored" data-anchor-id="violation-flag">7.2 Violation flag</h3>
+<h3 class="anchored" data-anchor-id="violation-flag">Violation flag</h3>
 <p>Making a column to tag whether a citation falls under a civility ordinance vs sidewalk obstruction ordinance.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a>unhoused_citation_tag <span class="ot">&lt;-</span> unhoused_whitmire_judgment <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a>unhoused_citation_tag <span class="ot">&lt;-</span> unhoused_whitmire_judgment <span class="sc">|&gt;</span> </span>
 <span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb81-3"><a href="#cb81-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">ordinance_type =</span> <span class="fu">ifelse</span>(</span>
 <span id="cb81-4"><a href="#cb81-4" aria-hidden="true" tabindex="-1"></a>      violation_code <span class="sc">==</span> <span class="st">"CC940"</span> <span class="sc">|</span> violation_code <span class="sc">==</span> <span class="st">"CC941"</span>, <span class="st">"CIVILITY"</span>,</span>
@@ -1624,7 +1661,7 @@ $ whitmire_judgment             &lt;chr&gt; "AFTER WHITMIRE", "AFTER WHITMIRE", 
 <span id="cb81-9"><a href="#cb81-9" aria-hidden="true" tabindex="-1"></a>          <span class="st">"OTHER"</span></span>
 <span id="cb81-10"><a href="#cb81-10" aria-hidden="true" tabindex="-1"></a>  ))))</span>
 <span id="cb81-11"><a href="#cb81-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb81-12"><a href="#cb81-12" aria-hidden="true" tabindex="-1"></a>unhoused_citation_tag <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb81-12"><a href="#cb81-12" aria-hidden="true" tabindex="-1"></a>unhoused_citation_tag <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,391
 Columns: 54
@@ -1686,14 +1723,14 @@ $ ordinance_type                &lt;chr&gt; "CIVILITY", "CIVILITY", "CIVILITY", 
 </div>
 </section>
 <section id="amount-fined" class="level3">
-<h3 class="anchored" data-anchor-id="amount-fined">7.3 Amount fined</h3>
+<h3 class="anchored" data-anchor-id="amount-fined">Amount fined</h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb83"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a>unhoused_fined <span class="ot">&lt;-</span> unhoused_citation_tag <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a>unhoused_fined <span class="ot">&lt;-</span> unhoused_citation_tag <span class="sc">|&gt;</span></span>
 <span id="cb83-2"><a href="#cb83-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">amount_fined =</span> total_fine_amount_due <span class="sc">+</span></span>
 <span id="cb83-3"><a href="#cb83-3" aria-hidden="true" tabindex="-1"></a>                        total_fine_amount_paid <span class="sc">+</span></span>
 <span id="cb83-4"><a href="#cb83-4" aria-hidden="true" tabindex="-1"></a>                        total_fine_amount_dismissed)</span>
 <span id="cb83-5"><a href="#cb83-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb83-6"><a href="#cb83-6" aria-hidden="true" tabindex="-1"></a>unhoused_fined <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb83-6"><a href="#cb83-6" aria-hidden="true" tabindex="-1"></a>unhoused_fined <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,391
 Columns: 55
@@ -1756,17 +1793,17 @@ $ amount_fined                  &lt;dbl&gt; 252.2, 265.2, 210.6, 194.0, 210.6, 1
 </div>
 </section>
 <section id="renaming-and-selecting-columns" class="level3">
-<h3 class="anchored" data-anchor-id="renaming-and-selecting-columns">7.4 Renaming and selecting columns</h3>
+<h3 class="anchored" data-anchor-id="renaming-and-selecting-columns">Renaming and selecting columns</h3>
 <p>Making the final clean object.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a>unhoused_renamed <span class="ot">&lt;-</span> unhoused_fined <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a>unhoused_renamed <span class="ot">&lt;-</span> unhoused_fined <span class="sc">|&gt;</span> </span>
 <span id="cb85-2"><a href="#cb85-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span><span class="fu">c</span>(offense_location)) <span class="sc">|&gt;</span> <span class="co"># this column was reworked into full_address, which was used to geocode. offense_location is no longer needed because full_offense_location replaces it</span></span>
 <span id="cb85-3"><a href="#cb85-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">fines_due =</span> total_fine_amount_due  ,</span>
 <span id="cb85-4"><a href="#cb85-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">fines_paid =</span> total_fine_amount_paid,</span>
 <span id="cb85-5"><a href="#cb85-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">fines_dismissed =</span> total_fine_amount_dismissed,</span>
 <span id="cb85-6"><a href="#cb85-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">full_offense_location =</span> full_address)</span>
 <span id="cb85-7"><a href="#cb85-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb85-8"><a href="#cb85-8" aria-hidden="true" tabindex="-1"></a>unhoused_renamed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb85-8"><a href="#cb85-8" aria-hidden="true" tabindex="-1"></a>unhoused_renamed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 31,391
 Columns: 54
@@ -1829,11 +1866,11 @@ $ amount_fined                  &lt;dbl&gt; 252.2, 265.2, 210.6, 194.0, 210.6, 1
 </section>
 </section>
 <section id="exporting" class="level2">
-<h2 class="anchored" data-anchor-id="exporting">8. Exporting</h2>
+<h2 class="anchored" data-anchor-id="exporting">Exporting</h2>
 <p>Exporting entirely cleaned data for analysis.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb87"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a>unhoused_clean <span class="ot">&lt;-</span> unhoused_renamed <span class="sc">|&gt;</span> </span>
-<span id="cb87-2"><a href="#cb87-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">"data-processed/unhoused-clean.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a>unhoused_clean <span class="ot">&lt;-</span> unhoused_renamed <span class="sc">|&gt;</span> </span>
+<span id="cb87-2"><a href="#cb87-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">"data-processed/unhoused-clean-original.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 
@@ -1891,13 +1928,14 @@ $ amount_fined                  &lt;dbl&gt; 252.2, 265.2, 210.6, 194.0, 210.6, 1
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-        const codeEl = trigger.previousElementSibling.cloneNode(true);
-        for (const childEl of codeEl.children) {
-          if (isCodeAnnotation(childEl)) {
-            childEl.remove();
-          }
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
         }
-        return codeEl.innerText;
+      }
+      return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
