@@ -1,0 +1,1539 @@
+---
+title: "Analysis"
+format: html
+code-fold: true
+code-summary: "Expand this to see code"
+---
+
+## Goals for this notebook
+
+1. Create an object containing only its most recent case number.
+2. Investigate citation numbers over time
+   i) What is the year with the most citations?
+   ii) What is the month with the most citations?
+   iii) What is the average number of citations for each month since 2016?
+3. Investigate most common violation types
+   i) What are the most common violation types of all time?
+   ii) What are the most common violation types by year?
+   iii) What are the most common violation types by month?
+4. Judgement and dispositions
+   i) What are the most common judgments?
+   ii) What are the most common dispositions?
+   iii) How many guilty cases per year?
+5. Top people
+   i) Who has received the most citations? How many people received multiple citations/fines?
+      A.  Who are the most heavily fined people?
+      B.  How much of those fines got dismissed?
+      C.  How much did they pay?
+      D.  How much do they still have due?
+      E.  Who has paid the highest amount of dues?
+   iii) General fine statistics
+      A.  How many people still owe fines to the city?
+      B.  How many people have paid their fines?
+      C.  How many people have had their fines dismissed?
+6. Fines
+   i) How many distinct people are there who were fined?
+   ii) How many people still owe fines to the city? How much is the city owed in total?
+   iii) How many people have paid some/all of their fines?
+   iv) How many people have had some/all of their fines dismissed?
+7. Jail time
+   i) How many jail judgments have been given?
+      A.  How many individual people have been jailed?
+      B.  How many have been jailed more than once?
+   ii) What do monthly "CREDIT TIME SERVED" judgment percentages look like from January 2016 to November 2025?
+8. Individual people analysis
+   i) Kevin P Shakesnider received the highest jail judgments and fines.
+   ii) Patricia Norris has the highest citation count.
+9. Mapping analysis
+   i) Which zone has had the most citations in this data set?
+   ii) How did zone citation counts and percentages change by year? 
+   iii) How did zone citation counts percentages change by month?
+   
+This notebook does not include any data takeaways.
+
+## Set up
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+library(sf)
+library(mapview)
+library(ggspatial)
+library(tigris)
+library(mapview)
+library(plotly)
+library(DT)
+```
+
+## Importing
+
+```{r}
+#| message: false
+#| warning: false
+
+unhoused <- read_csv("data-processed/unhoused-clean.csv")
+# unhoused |> glimpse()
+```
+
+## Creating distinct object {#creating-distinct-object}
+
+Right now, some rows have duplicate case numbers because the second appearance tracks how the case developed. Creating an object that does not have duplicate rows will ensure each row represents an individual citation. 
+
+:::{.callout-note}
+The object will only contain the second appearance because that provides the most updated data.
+:::
+
+```{r}
+unhoused_distinct <- unhoused |> 
+  group_by(case_number) |>  
+  arrange(desc(judgment_date)) |> 
+  slice(1) |>
+  ungroup() |> 
+  mutate(off_mo_label = factor(off_mo_label, levels = month.abb, ordered = TRUE), # something changed the mo_label columns from <ord> to <chr>, this fixes that
+         jud_mo_label = factor(jud_mo_label, levels = month.abb, ordered = TRUE)
+        )
+
+# unhoused_distinct |> glimpse()
+unhoused_distinct |> nrow()
+```
+
+## Citation numbers over time {#citation-numbers-over-time}
+
+Looking at how individual citation numbers have changed over time.
+
+### Year with most citations
+
+What is the year with the most citations?
+
+#### Making object
+
+```{r}
+unhoused_yearly <- unhoused_distinct |> # unhoused_distinct ensures every row counts as an individual citation
+  group_by(off_floor_yr, off_yr, whitmire_offense) |> 
+  summarize(yearly_citations = n(), .groups = "drop") |> 
+  arrange(off_floor_yr) 
+
+unhoused_yearly
+```
+
+#### Plotting
+
+Plotting yearly citations as an interactive bar chart.
+
+```{r}
+yearly_plot <- ggplot(
+  unhoused_yearly,
+  aes(x = off_floor_yr, 
+      y = yearly_citations),
+  ) +
+  geom_col(fill = "#4E79A7") +
+  labs(
+    title = "Yearly citations fluctuate from 2016 to 2025",
+    subtitle = str_wrap("2019 to 2020 showed a 176% increase in citations per year. 2022 had 2007 citations, which showed a roughly 60% decrease from 2020 to 2022."),
+    caption = "By Layla Dajani",
+    x = "Year",
+    y = "Citations per year"
+  ) +
+  theme_minimal()
+
+yearly_plot |> 
+  ggplotly()
+```
+
+### Monthly citations
+
+#### July 2023 to December 2025
+
+How did the monthly citation count change between July 2023 to December 2025?
+
+##### Making object
+
+```{r}
+monthly_citations <- unhoused_distinct |> 
+  filter(offense_date >= "2023-07-01") |>  # looking 6 months before Whitmire's term started to see if there is an uptick in citations after Jan. 2024.
+  group_by(off_floor_mo, whitmire_offense) |> # adding Whitmire offense for plotting
+  summarise(
+    monthly_citations = n(),
+    .groups = "drop") |> 
+    arrange(off_floor_mo)
+
+monthly_citations
+```
+
+##### Plotting 
+
+Plotting a bar chart to show the monthly citation count between Jul. 2023 and Dec. 2025. 
+
+::: {.callout-note appearance="simple"}
+
+## About the chart
+
+* The first dotted line indicates when Whitmire's term began, and the second indicates when he introduced new violation codes. 
+
+:::
+
+```{r}
+monthly_citations_plot <- ggplot(monthly_citations, 
+       aes(x = off_floor_mo, 
+           y = monthly_citations, 
+           fill = whitmire_offense)) +
+  geom_col() +
+  geom_vline(xintercept = ymd("2024-01-01"), 
+             linetype = "dashed", 
+             color = "grey40") +
+  geom_vline(xintercept = ymd("2025-07-01"),
+             linetype = "dashed", 
+             color = "grey40") +
+  scale_fill_manual(
+    name = "Before/after Whitmire",
+    values = c(
+      "BEFORE WHITMIRE" = "#4E79A7", 
+      "AFTER WHITMIRE"  = "#E15759"
+  )) +
+  labs(
+    title = "May to October 2025 indicate an upward climb of monthly citation numbers",
+    subtitle = str_wrap("From July 2023 to December 2025, October 2025 had the highest citation count at 490 citations. Monthly citations increased by about 463.2% between May and October 2025."),
+    x = "Date",
+    y = "Citations per month"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+monthly_citations_plot |> 
+  ggplotly()
+```
+  
+#### Jan. 2016 to Dec. 2025
+
+##### Making object
+
+```{r}
+monthly_citations_all <- unhoused_distinct |> 
+  group_by(off_floor_mo, whitmire_offense) |> # adding whitmire_offense for plotting
+  summarise(
+    yr_mo_off = n(),
+    .groups = "drop") |>
+  arrange(off_floor_mo)
+
+monthly_citations_all
+```
+
+##### Plotting
+
+Plotting a line graph to show a monthly citation count between January 2016 and December 2025. 
+
+::: {.callout-note appearance="simple"}
+
+## About this chart
+
+The first dotted line indicates when Whitmire's term began, and the second indicates when he introduced new violation codes.
+
+:::
+
+```{r}
+#| warning: false
+#| message: false
+
+monthly_citations_all_plot <- ggplot(
+  monthly_citations_all, 
+  aes(x = off_floor_mo, 
+      y = yr_mo_off, 
+      color = whitmire_offense)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 0.8) +
+  geom_vline(xintercept = ymd("2024-01-01"),
+             linetype = "dashed", 
+             color = "grey40") +
+  geom_vline(xintercept = ymd("2025-07-01"),
+             linetype = "dashed", 
+             color = "grey40") +
+  scale_color_manual(
+    values = c(
+      "BEFORE WHITMIRE" = "#4E79A7", 
+      "AFTER WHITMIRE"  = "#E15759")
+    ) +
+  labs(
+    title = str_wrap("October 2025 was the month with the highest citation count in over four years"),
+    subtitle = str_wrap("The first dotted line indicates when Whitmire's term began, and the second indicates when he introduced new violation codes."),
+    x = "Year",
+    y = "Citations per month",
+    color = ""
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+ggsave("figures/monthly_citations_all_plot.png")
+
+monthly_citations_all_plot |> 
+  ggplotly()
+```
+
+### Avg monthly citation
+
+What is the average citation count for each calendar month from 2016 to 2025?
+
+#### Making object
+
+```{r}
+mo_avg_citations <- unhoused_distinct |> 
+  #filter(off_yr < 2025) |> # i'm including all of 2025, but note that this means Nov. and Dec. are not accurate averages.
+  group_by(off_yr,
+           off_floor_mo,
+           off_mo_label) |> 
+  summarise(yr_mo_off = n(),
+           .groups = "drop") |> 
+  group_by(off_mo_label) |> 
+  summarise(avg_mo_off = round(mean(yr_mo_off), 1)) |> 
+  arrange(off_mo_label)
+
+mo_avg_citations
+```
+
+#### Plotting
+
+```{r}
+mo_avg_citations_plot <- ggplot(
+  mo_avg_citations,
+  aes(x = off_mo_label, 
+      y = avg_mo_off, 
+      group = 1)
+  ) +
+  geom_col(fill = "#4E79A7") +
+  labs(
+    title = "Monthly citations averaged from January 2016 to December 2025",
+    subtitle = str_wrap(""),
+    caption = "Graphic by Layla Dajani",
+    x = "Month",
+    y = "Offenses per month",
+  ) +
+  theme_minimal()
+
+mo_avg_citations_plot |> 
+  ggplotly()
+```
+
+### Citations after expansion
+
+Here we want to find the number of citations in the first half of 2026 (before the expansion to 24/7) and then in the later half.
+
+```{r}
+unhoused_distinct |> 
+  filter(off_yr == 2025) |> 
+  mutate(expan_flag = if_else(off_mo < 7, "first half", "second half")) |> 
+  count(expan_flag, name = "citations")
+```
+
+There were 1,021 citations from January through June 2025 and 1,955 citations from July through December 2025.
+
+## Violation types {#violation-types}
+
+### Most common {#most-common}
+
+Finding the most common violation types.
+
+```{r}
+violation_count <- unhoused_distinct |> 
+  group_by(violation_description_refined, violation_code) |> 
+  summarise(violations = n(),
+            .groups = "drop") |> 
+  arrange(desc(violations))
+
+violation_count
+```
+  
+### Violation codes by year
+
+Plotting yearly violation code totals from January 2016 to December 2025.
+
+#### Making object
+
+```{r}
+unhoused_violations <- unhoused_distinct |> 
+  group_by(off_floor_yr,
+           violation_code)|> 
+  summarise(violations = n(),
+            .groups = "drop") |> 
+  arrange(off_floor_yr)
+
+# unhoused_violations |> glimpse()
+```
+
+####Plotting
+
+The first dotted line indicates when Whitmire's term began.
+
+```{r}
+unhoused_violations_plot <- ggplot(
+  unhoused_violations, 
+  aes(x = off_floor_yr, 
+      y = violations, 
+      color = violation_code)) +
+  geom_line() +
+  geom_point(size = 0.6) +
+  geom_vline(xintercept = ymd("2024-01-01"),
+             linetype = "dashed", 
+             color = "grey70") +
+  labs(
+    title = str_wrap("Number of citations by year broken down by violation code from January 2016 to December 2025"),
+    subtitle = "Violation codes CC753, CC942, CC943, CC948 and CC956 first appeared in 2025.",
+    caption = "By Layla Dajani",
+    x = "Year",
+    y = "Citations per year"
+  ) +
+  theme_minimal()
+
+unhoused_violations_plot |> 
+  ggplotly()
+```
+
+#### Data takeaways
+
+### Violation codes by month
+
+#### By count '16 to '25
+
+Breaking down monthly citation counts by violation codes from January 2016 to December 2025.
+
+##### Making object
+
+```{r}
+types_by_month_16 <- unhoused_distinct |>
+  group_by(off_floor_mo, 
+           violation_code,
+           ordinance_type) |>
+  summarise(citation_count = n(), .groups = "drop") |>
+  arrange(off_floor_mo)
+
+types_by_month_16
+```
+
+##### Plotting {#plotting-3-3-1-2}
+
+::: {.callout-note appearance="simple"}
+
+## About this chart
+
+The first dotted line indicates when Whitmire's term began, and the second indicates when he introduced new violation codes.
+
+:::
+
+```{r}
+types_by_month_16_plot <- ggplot(
+  types_by_month_16,
+  aes(x = off_floor_mo, 
+      y = citation_count, 
+      color = violation_code)) +
+  geom_line() +
+  geom_point(size = 0.4) +
+  geom_vline(xintercept = ymd("2024-01-01"),
+             linetype = "dashed", 
+             color = "grey70") +
+  geom_vline(xintercept = ymd("2025-07-01"),
+             linetype = "dashed", 
+             color = "grey70") +
+  labs(
+    title = str_wrap("Number of citations by year broken down by violation code from Jan. 2016 to Nov. 20 2025"),
+    subtitle = "",
+    caption = "By Layla Dajani",
+    x = "Year",
+    y = "Citations per year"
+      ) +
+theme_minimal()
+
+types_by_month_16_plot |> 
+  ggplotly()
+```
+
+#### By count '22 to '25 {#3.3.2}
+
+Breaking down monthly citation counts by violation codes from January 2022 to December 2025.
+
+##### Making object
+
+```{r}
+types_by_month_22 <- unhoused_distinct |>
+  filter(off_floor_mo >= "2022-01-01") |> 
+  group_by(off_floor_mo, 
+           violation_code,
+           ordinance_type) |>
+  summarise(citation_count = n(), .groups = "drop") |>
+  arrange(off_floor_mo)
+
+types_by_month_22
+```
+
+##### Plotting
+
+::: {.callout-note appearance="simple"}
+
+## About this chart
+
+The first dotted line indicates when Whitmire's term began, and the second indicates when he introduced new violation codes.
+
+:::
+
+```{r}
+#| message: false
+
+types_by_month_22_plot <- ggplot(
+  types_by_month_22,
+  aes(x = off_floor_mo, 
+      y = citation_count, 
+      color = violation_code)) +
+  geom_line() +
+  geom_point(size = 0.4) +
+  geom_vline(xintercept = ymd("2024-01-01"),
+             linetype = "dashed", 
+             color = "grey70") +
+  geom_vline(xintercept = ymd("2025-07-01"),
+             linetype = "dashed", 
+             color = "grey70") +
+  labs(
+    title = str_wrap("Number of citations by year broken down by violation code from January 2022 to December 2025"),
+    subtitle = strwrap("The first dotted line indicates when Whitmire's term began, and the second indicates when he introduced new violation codes."),
+    caption = "By Layla Dajani",
+    x = "Year",
+    y = "Citations per year"
+      ) +
+theme_minimal()
+
+ggsave("figures/types-by-month-22-plot.png")
+
+types_by_month_22_plot |> 
+  ggplotly()
+```
+
+#### By percentage
+
+What is the percentage breakdown of violation codes over time? This tracks the correlation between CC940 and CC941 over time.
+
+##### Making object
+
+```{r}
+codes_by_pct <- unhoused_distinct |> 
+  group_by(off_floor_mo) |> 
+  summarise(
+    total_citations = n(),
+    total_940 = sum(violation_code == "CC940"),
+    total_941 = sum(violation_code == "CC941"),
+    total_other = sum(violation_code == "CC753", 
+                      violation_code == "CC942" | 
+                      violation_code == "CC943" | 
+                      violation_code == "CC948" | 
+                      violation_code == "CC956" | 
+                      violation_code == "CC921"),
+    cc940_pct = round((total_940/total_citations)*100, 2),
+    cc941_pct = round((total_941/total_citations)*100, 2),
+    other_pct = round((total_other/total_citations)*100, 2)
+  ) |> 
+  ungroup() |>
+  arrange(off_floor_mo)
+
+codes_by_pct 
+```
+
+##### Plotting {#plotting-3-3-3-2}
+
+::: {.callout-note appearance="simple"}
+
+## About the chart
+
+* The first dotted line indicates when Whitmire's term began, and the second indicates when he introduced new violation codes. 
+* "ALL OTHERS" includes all codes that are not CC940 or CC941.
+
+:::
+
+```{r}
+codes_by_pct_plot <- ggplot(
+  codes_by_pct,
+  aes(x = off_floor_mo)) +
+  geom_line(aes(y = cc940_pct,
+                color = "CC940")) +
+  geom_point(aes(y = cc940_pct,
+                color = "CC940"),
+             size = 0.4) +
+  geom_line(aes(y = cc941_pct,
+                color = "CC941")) +
+  geom_point(aes(y = cc941_pct,
+                color = "CC941"),
+             size = 0.4) +
+  geom_line(aes(y = other_pct,
+                color = "ALL OTHERS")) +
+  geom_point(aes(y = other_pct,
+                color = "ALL OTHERS"),
+             size = 0.4) +
+  scale_color_manual(
+    name = "VIOLATION CODE",
+    values = c(
+      "CC941" = "#4E79A7",
+      "ALL OTHERS" = "#E15759"
+    )
+  ) +
+  geom_vline(xintercept = ymd("2024-01-01"),
+             linetype = "dashed", 
+             color = "grey70") +
+  geom_vline(xintercept = ymd("2025-07-01"),
+             linetype = "dashed", 
+             color = "grey70") +
+  labs(
+    title = str_wrap("CC940, CC941 and all 'other' codes percentage breakdown by month."),
+    subtitle = str_wrap("'ALL OTHERS' includes all codes that are not CC940 or CC941."),
+    caption = "By Layla Dajani",
+    x = "Year",
+    y = "Percentage of total citations"
+      ) +
+theme_minimal()
+
+codes_by_pct_plot |> 
+  ggplotly()
+```
+
+### Ordinance types over time
+
+#### Making object
+
+Grouping by ordinance type and plotting over time.
+
+```{r}
+types_over_time <- unhoused_distinct |>
+  filter(offense_date >= "2023-07-01") |> 
+  group_by(off_floor_mo, 
+           ordinance_type) |>
+  summarise(citation_count = n(), .groups = "drop") |>
+  arrange(off_floor_mo)
+
+types_over_time
+```
+
+#### Plotting
+
+::: {.callout-note appearance="simple"}
+
+## About this chart
+
+The first dotted line indicates when Whitmire's term began, and the second indicates when he introduced new violation codes.
+
+:::
+
+```{r}
+#| message: false
+
+types_over_time_plot <- ggplot(
+  types_over_time,
+  aes(x = off_floor_mo, 
+      y = citation_count, 
+      fill = ordinance_type
+      )) +
+  geom_col(position = "stack") +
+  scale_fill_manual(
+    name = "ORDINANCE TYPE",
+    values = c(
+      "CIVILITY" = "#E15759",
+      "SIDEWALK" = "#4E79A7",
+      "OTHER" = "#59A14F"
+    )
+  ) +
+  geom_vline(xintercept = ymd("2024-01-01"),
+             linetype = "dashed", 
+             color = "grey40") +
+  geom_vline(xintercept = ymd("2025-07-01"),
+             linetype = "dashed", 
+             color = "grey40") +
+  labs(
+    x = "Date",
+    y = "Number of citations per month",
+    fill = "Violation type",
+    title = "Monthly citations by violation type from July 2023 to December 2025",
+    subtitle = str_wrap("The first dotted line indicates when Whitmire's term began, and the second indicates when he introduced new violation codes."),
+    caption = "Layla Dajani"
+      ) +
+  theme_minimal()
+
+ggsave("figures/types-over-time-plot.png")
+
+types_over_time_plot |> 
+  ggplotly()
+```
+
+## Judgments and dispositions
+
+### Most common judgment
+
+#### Unrefined
+
+What is the most common specific judgment?
+
+```{r}
+unhoused |> # not using unhoused_distinct here to show the true judgment stats. even if there are repeated cases, those repeats each received their own judgment in court.
+  group_by(judgment) |> 
+  summarise(judgment_count = n()) |> 
+  arrange(desc(judgment_count))
+```
+
+#### Refined
+
+What is the most common refined judgment?
+
+::: {.callout-note appearance="simple"}
+
+## Note
+
+The column "judgement_refined" was created in the cleaning notebook through the external software OpenRefine. The column standardizes specific judgments into more general categories.
+
+:::
+
+```{r}
+unhoused |>
+  group_by(judgement_refined) |> 
+  summarise(judgment_count = n()) |>
+  arrange(desc(judgment_count))
+```
+
+#### Case dismissed
+
+Break down of case dismissed judgments.
+
+```{r}
+unhoused |>
+  filter(
+    str_detect(judgment, regex("CASE DISMISSED"))
+  ) |>
+  tabyl(judgment) |>
+  rename(judgment_count = n) |>
+  mutate(percent = (percent * 100) |> round(1)) |>
+  arrange(desc(percent)) |>
+  tibble()
+```
+
+### Most common disposition
+
+What is the most common disposition? 
+
+This table omits "undisposed" cases, which are cases that have not received a disposition.
+
+```{r}
+unhoused |>
+  filter(!c(disposition == "UNDISPOSED")) |> 
+  tabyl(disposition) |>
+  rename(disposition_count = n) |>
+  mutate(percent = (percent * 100) |> round(1)) |>
+  arrange(desc(percent)) |>
+  tibble()
+```
+
+### Yearly guilty cases
+
+Guilty disposition counts by year.
+
+#### Making object
+
+```{r}
+yearly_guilty <- unhoused |> 
+  filter(disposition == "GUILTY TRIAL BY JUDGE") |> 
+  group_by(off_floor_yr) |> 
+  summarize(yearly_guilty = n()) |> 
+  arrange(off_floor_yr) 
+
+yearly_guilty
+```
+
+#### Plotting
+
+```{r}
+yearly_guilty_plot <- ggplot(
+  yearly_guilty,
+  aes(x = off_floor_yr, 
+      y = yearly_guilty
+      )) +
+  geom_col(fill = "#4E79A7") +
+  labs(
+    x = "Year",
+    y = "Number of guilty judgments per month",
+    title = "Guilty judgments by year from 2016 to 2025"
+      ) +
+  theme_minimal()
+
+yearly_guilty_plot |> 
+  ggplotly()
+```
+
+## Top people
+
+### Distinct people
+
+How many distinct people have received a citation?
+
+```{r}
+unhoused_distinct |> 
+  summarise(people_count = n_distinct(refined_name))
+```
+
+:::{.callout-important}
+While thorough efforts were made to consolidate variations of the same names, uncertainties in that process mean this number should be treated as an estimate. See more about this in [section 2](limitations-and-considerations-2) of the overview notebook.
+:::
+
+### Most citations
+
+Who has received the most citations since January 2016? 
+
+```{r}
+unhoused_distinct |> 
+  group_by(refined_name) |> 
+  summarise(citation_count = n(),
+            first_citation = min(offense_date),
+            last_citation = max(offense_date),
+            ) |> 
+  arrange(desc(citation_count)) |> 
+  filter(citation_count >= 100)
+```
+
+### Most fines and dues {#most-fines-and-dues}
+
+Below is a searchable table that answers the following questions:
+
+* Who are the most heavily fined people? 
+* How much of those fines got dismissed? 
+* How much did they pay? 
+* How much do they still have due? Who has paid the highest amount of dues? 
+
+:::{.callout-important}
+Not everyone pays their fines in cash, many pay their fines by serving time. The "fines_paid" column is split into two sub-columns to reflect this. 
+
+* fines_paid_not_credit is how much the person paid when time_served = "NO."
+* fines_paid_served_credit is how much the person paid when time_served = "YES."
+* total_fines_paid combines both of the above.
+:::
+
+```{r}
+individual_fines <- unhoused_distinct |>
+  group_by(refined_name) |>
+  summarise(
+    citations = n(),
+    total_fined = sum(amount_fined, na.rm = TRUE) |> round(0),
+    total_fines_dismissed = sum(fines_dismissed, na.rm = TRUE) |> round(0),
+    total_fines_paid = sum(fines_paid, na.rm = TRUE) |> round(0),
+    fines_paid_not_credit = sum(fines_paid[time_served == "NO"], na.rm = TRUE) |> round(0),
+    fines_paid_served_credit = sum(fines_paid[time_served == "YES"], na.rm = TRUE) |> round(0),
+    total_fines_due = sum(fines_due, na.rm = TRUE) |> round(0)
+  ) |>
+  arrange(desc(total_fined))
+
+individual_fines |>
+  datatable()
+```
+  
+## Fines
+
+1. How many distinct people are there who were fined?
+2. How many people still owe fines to the city? How much is the city owed in total?
+3. How many people have paid some/all of their fines when time_served = "NO"?
+4. How many people have paid some/all of their fines when time_served = "YES"?
+5. How many people have had some/all of their fines dismissed?
+
+### Fined people
+
+How many distinct people are there who were fined?
+
+```{r}
+individual_fines |> 
+  filter(total_fined > 0) |>
+  summarise(total_fined_people = n(),
+            amount_fined_total = sum(total_fined),
+            percent_of_total_people = round((total_fined_people / 4704) * 100, 1)
+            ) #@ the total number of people must be updated as needed
+```
+
+### Owed fines
+
+How many people still owe fines to the city? How much is the city owed in total?
+
+```{r}
+individual_fines |> 
+  filter(total_fines_due > 0) |> 
+  summarise(people_owing_fines = n(),
+            owed_fines_total = sum(total_fines_due),
+            percent_of_people = round((people_owing_fines / 4704) * 100, 1), # the total number of people must be updated as needed
+            percent_of_fines = round((owed_fines_total / 6735088) * 100, 1)
+  )
+```
+
+### Fines paid not served
+
+How many people have paid some/all of their fines when time_served = "NO"?
+
+#### Some fines paid
+
+How many people have paid at least some of their fines when time_served = "NO"?
+
+```{r}
+individual_fines |> 
+  filter(fines_paid_not_credit > 0) |> 
+  summarise(people_paid_some_fines = n(),
+            paid_fines_not_credit_total = sum(fines_paid_not_credit),
+            percent_of_people = round((people_paid_some_fines / 4704) * 100, 1), # the total number of people must be updated as needed
+            percent_of_fines = round((paid_fines_not_credit_total / 6735088) * 100, 1)
+  )
+```
+
+#### All fines paid - no dismissals
+
+How many people have paid all of their fines when time_served = "NO" with no help from dismissals?
+
+```{r}
+individual_fines |> 
+  filter(total_fined > 0,
+         fines_paid_not_credit == total_fined
+  ) |> 
+  summarise(people_paid_all_fines = n(),
+            paid_fines_not_crdit_total = sum(fines_paid_not_credit),
+            percent_of_people = round((people_paid_all_fines / 4704) * 100, 1), # the total number of people must be updated as needed
+            percent_of_fines = round((paid_fines_not_crdit_total / 6735088) * 100, 1)
+  )
+```
+
+### Fines paid time served
+
+How many people have paid some/all of their fines when time_served = "YES"?
+
+#### Some fines paid
+
+How many people have paid at least some of their fines when time_served = "YES"?
+
+```{r}
+individual_fines |> 
+  filter(fines_paid_served_credit > 0) |> 
+  summarise(people_paid_some_fines = n(), 
+            paid_fines_credit_total = sum(fines_paid_served_credit),
+            percent_of_people = round((people_paid_some_fines / 4704) * 100, 1), # the total number of people must be updated as needed
+            percent_of_fines = round((paid_fines_credit_total / 6735088) * 100, 1)
+  )
+```
+
+#### All fines paid - no dismissals
+
+How many people have paid all of their fines when time_served = "YES" with no help from dismissals?
+
+```{r}
+individual_fines |> 
+  filter(total_fined > 0,
+         fines_paid_served_credit == total_fined
+  ) |> 
+  summarise(people_paid_all_fines = n(),
+            paid_fines_credit_total = sum(fines_paid_served_credit),
+            percent_of_people = round((people_paid_all_fines / 4704) * 100, 1), # the total number of people must be updated as needed
+            percent_of_fines = round((paid_fines_credit_total / 6735088) * 100, 1)
+  )
+```
+
+### Fines dismissed
+
+How many people have had some/all of their fines dismissed?
+
+#### Some dismissed
+
+How many people have had at least some of their fines dismissed?
+
+```{r}
+individual_fines |> 
+  filter(total_fines_dismissed > 0) |> 
+  summarise(people_some_dismissed_fines = n(),
+            total_dismissed = sum(total_fines_dismissed),
+            percent_of_people = round((people_some_dismissed_fines / 4704) * 100, 1), # the total number of people must be updated as needed
+            percent_of_fines = round((total_dismissed / 6735088) * 100, 1)
+  )
+```
+
+#### All dismissed
+
+How many people have had all of their fines dismissed?
+
+```{r}
+individual_fines |> 
+  filter(total_fines_dismissed > 0,
+         total_fines_dismissed == total_fined
+  ) |> 
+  summarise(people_all_dismissed_fines = n(),
+            total_dismissed = sum(total_fines_dismissed),
+            percent_of_people = round((people_all_dismissed_fines / 4704) * 100, 1), # the total number of people must be updated as needed
+            percent_of_fines = round((total_dismissed / 6735088) * 100, 1)
+  )
+
+```
+
+## Jail time
+
+### Credit time served
+
+#### Distinct jailed judgments
+
+* How many individual people have received at least one CREDIT TIME SERVED judgment? 
+* Who has received the most CREDIT TIME SERVED judgments?
+
+```{r}
+unhoused |> 
+  group_by(refined_name) |> 
+  summarise(credit_jail_judgments = sum(time_served == "YES")) |> 
+  filter(credit_jail_judgments > 1) |> 
+  arrange(desc(credit_jail_judgments))
+```
+
+#### Distinct judgment dates
+
+Who has received the most CREDIT TIME SERVED judgments on distinct judgment dates? 
+
+::: {.callout-note appearance="simple"}
+
+## Explanation
+
+Oftentimes, courts rule on several citations for the same person on one day. For example, Kevin Shakesnider didn't receive all 136 of his CREDIT TIME SERVED judgments on 136 separate days, he was assigned the same judgment date for several of his citations.
+
+:::
+
+```{r}
+unhoused |> 
+  filter(time_served == "YES") |> 
+  distinct(refined_name, judgment_date) |> 
+  group_by(refined_name) |> 
+  summarise(credit_jail_judgment_days = n()) |> 
+  #filter(credit_jail_judgment_days > 1) |> 
+  arrange(desc(credit_jail_judgment_days))
+```
+
+## Individual people analysis
+
+### Kevin P Shakesnider
+
+#### "CREDIT TIME SERVED"
+
+When did Kevin P Shakesnider receive the highest jail citations in one judgment? What is the overall date range?
+
+```{r}
+shakesnider_jailed <- unhoused |> 
+  filter(refined_name == "SHAKESNIDER, KEVIN P",
+         time_served == "YES") |>
+  group_by(judgment_date) |>
+  summarise(jail_count = n()) |> 
+  arrange(desc(judgment_date))
+
+shakesnider_jailed
+```
+
+### Patricia Norris {#patricia-norris}
+
+#### Visualizing
+
+Making Norris object.
+
+```{r}
+norris <- unhoused |> 
+  filter(refined_name == "NORRIS, PATRICIA")
+
+norris
+```
+
+Checking for what kinds of violation codes Norris has been given.
+
+```{r}
+norris |> 
+  distinct(violation_code)
+```
+
+Making the object to plot.
+
+```{r}
+norris_citations <- norris |> 
+  group_by(offense_date) |> 
+  summarise(citation_count = n()) |>
+  arrange(offense_date)
+
+norris_citations
+```
+
+##### Plotting
+
+```{r}
+#| message: false
+
+norris_citations_plot <- ggplot(
+  norris_citations, 
+       aes(x = offense_date, 
+           y = citation_count)) +
+  geom_point(alpha = 1 / 3) +
+  labs(
+    title = "Patricia Norris citation count by offense date",
+    x = "Offense date",
+    y = "Citation count",
+    caption = "By Layla Dajani"
+  ) +
+  theme_minimal()
+
+ggsave("figures/norris_citations_plot.png")
+
+norris_citations_plot |> ggplotly()
+```
+
+###### Data takeaways
+
+Each one of these points is a day, so the higher the citation count, the more citations she received in a single day. Almost every time Patricia Norris has been given a citation, she has also been given at least one other citation.
+
+### Trazawell Franklin {#trazawell-franklin}
+
+Trazawell Franklin is quoted in the story.
+
+#### Visualizing
+
+Making Franklin object.
+
+```{r}
+franklin <- unhoused |> 
+  filter(refined_name == "FRANKLIN, TRAZAWELL")
+
+franklin
+```
+
+Checking for what kinds of violation codes Franklin has been given.
+
+```{r}
+franklin |> 
+  distinct(violation_code)
+```
+
+Making the object to plot.
+
+```{r}
+franklin_citations <- franklin |> 
+  group_by(offense_date) |> 
+  summarise(citation_count = n()) |>
+  arrange(offense_date)
+
+franklin_citations
+```
+
+##### Plotting
+
+```{r}
+#| message: false
+
+franklin_citations_plot <- ggplot(
+  franklin_citations, 
+       aes(x = offense_date, 
+           y = citation_count)) +
+  geom_point(alpha = 1 / 3) +
+  labs(
+    title = "Trazawell Franklin citation count by offense date",
+    x = "Offense date",
+    y = "Citation count",
+    caption = "By Layla Dajani"
+  ) +
+  theme_minimal()
+
+ggsave("figures/franklin_citations_plot.png")
+
+franklin_citations_plot |> ggplotly()
+```
+
+## Mapping analysis
+
+Mapping citations by ordinance zones. Skip to section 9.2 for results.
+
+### Preparing to plot map
+
+Setting up to map.
+
+#### Importing district data
+
+Importing Houston district data as an sf object.
+
+```{r}
+#| message: false
+#| warning: false
+
+hou_zones <- st_read(
+  "additional-materials/civility-ordinance-boundaries.geojson"
+)
+
+hou_zones
+```
+
+
+#### Simple feature
+
+Turning the addresses in a Simple Feature Collection.
+
+```{r}
+pts_zones <- st_as_sf(
+  unhoused_distinct,
+  coords = c("geocodio_longitude", "geocodio_latitude"),
+  crs = 4326
+)
+
+# pts_zones |> glimpse()
+```
+
+#### Fixing invalid district lines
+
+```{r}
+clean_zones <- st_make_valid(hou_zones)
+
+cleaner_zones <- st_transform(clean_zones, 4326)
+```
+
+#### Citation to zone
+
+Assigning each citation to a zone.
+
+```{r}
+#| message: false
+
+zoning_citations <- st_join(pts_zones, cleaner_zones, join = st_within)
+
+# zoning_citations
+```
+
+Cleaning names after joining:
+
+```{r}
+zoning_citations_clean <- zoning_citations |> 
+  clean_names()
+
+# zoning_citations_clean |> glimpse()
+```
+
+#### Citations by zone
+
+Which zone has received the most citations from 2016 to Sept. 2025? 
+
+Grouping data by zone, preparing to map.
+
+```{r}
+zone_counts <- zoning_citations_clean |>
+  st_drop_geometry() |>
+  count(name, name = "citation_count") |> 
+  arrange(desc(citation_count))
+
+zone_counts
+```
+
+##### With date
+
+Making a version of the zoned object that includes each offense's floor month.
+
+```{r}
+zone_counts_monthly <- zoning_citations_clean |>
+  st_drop_geometry() |>
+  count(off_floor_mo,
+        name, 
+        name = "citation_count")
+
+# zone_counts_monthly
+```
+
+Cleaning cleaner_zone names and joining with the monthly zoned object.
+
+```{r}
+cleaner_names_zones <- clean_names(cleaner_zones)
+ 
+zones_to_map_monthly <- cleaner_names_zones |>
+  left_join(zone_counts_monthly, by = "name")
+
+# head(zones_to_map_monthly)
+```
+
+Exporting.
+
+```{r}
+zones_to_map_monthly |>
+  write_csv("data-processed/requested-files/zones-to-map.csv")
+```
+
+### Plotting {#plotting-9.2}
+
+Cleaning cleaner_zone names and joining with the zoned object.
+
+```{r}
+cleaner_names_zones <- clean_names(cleaner_zones)
+ 
+zones_to_map <- cleaner_names_zones |>
+  left_join(zone_counts, by = "name")
+```
+
+```{r}
+mapviewOptions(basemaps = "OpenStreetMap")
+```
+
+#### General mapview
+
+Plotting an interactive heat map to show each district's citations.
+
+```{r}
+mapview(
+  zones_to_map,
+  zcol = "citation_count",
+  popup = c("name", "citation_count"),
+  layer.name = "Citations"
+) 
+```
+
+#### Zones by year
+
+Visualizing each civility ordinance zone's citation count by year in two stacked bar charts, one by citation count and the other by citation percentage.
+
+##### By count
+
+###### Making object
+
+```{r}
+zone_year_counts <- zoning_citations_clean |>
+  st_drop_geometry() |>
+  filter(!is.na(name)) |> 
+  group_by(off_yr, name) |>
+  summarise(citation_count = n(),
+            .groups = "drop") |> 
+  arrange(off_yr)
+
+zone_year_counts
+```
+
+###### Plotting
+
+```{r}
+zone_year_counts_plot <- ggplot(
+  zone_year_counts, 
+  aes(x = factor(off_yr), 
+      y = citation_count, 
+      fill = name)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(
+  values = c(
+    "#C0392B",
+    "#1A5D8F",
+    "#F1C40F",
+    "#27AE60",
+    "#D87BA1",
+    "#D35400",
+    "#8E4B2D",
+    "#7D3C98",
+    "#4DA1A0",
+    "#E17C5C",
+    "#2980B9",
+    "#006400",
+    "#7F7F7F"
+  )) +
+  labs(
+    x = "Year",
+    y = "Citation count",
+    fill = "Zone",
+    title = "Citation counts per zone by year",
+    caption = "By Layla Dajani"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+zone_year_counts_plot |> 
+  ggplotly()
+```
+
+##### By percentage
+
+###### Making object
+
+```{r}
+zone_year_pct <- zone_year_counts |>
+  group_by(off_yr) |>
+  mutate(citation_pct = round(citation_count / sum(citation_count) * 100, 1)) |> 
+  arrange(desc(citation_pct))
+
+zone_year_pct
+```
+
+###### Plotting
+
+```{r}
+zone_year_pct_plot <- ggplot(
+  zone_year_pct, 
+  aes(x = factor(off_yr), 
+      y = citation_pct, 
+      fill = name)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(
+  values = c(
+    "#C0392B",
+    "#1A5D8F",
+    "#F1C40F",
+    "#27AE60",
+    "#D87BA1",
+    "#D35400",
+    "#8E4B2D",
+    "#7D3C98",
+    "#4DA1A0",
+    "#E17C5C",
+    "#2980B9",
+    "#006400",
+    "#7F7F7F"
+  )) +
+  labs(
+    x = "Year",
+    y = "Percentage",
+    fill = "Zone",
+    title = "Citation percentages per zone by year",
+    caption = "By Layla Dajani"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+zone_year_pct_plot |> 
+  ggplotly()
+```
+
+#### Zones by month
+
+##### By count
+
+###### Making object
+
+```{r}
+zone_month_counts <- zoning_citations_clean |>
+  st_drop_geometry() |>
+  filter(!is.na(name),
+         off_floor_mo >= "2024-01-01") |> 
+  group_by(off_floor_mo, name) |>
+  summarise(citation_count = n(),
+            .groups = "drop") |> 
+  arrange(desc(citation_count))
+
+zone_month_counts
+```
+
+###### Plotting
+
+```{r}
+zone_year_counts_plot <- ggplot(
+  zone_month_counts, 
+  aes(x = off_floor_mo, 
+      y = citation_count, 
+      fill = name)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(
+  values = c(
+    "#C0392B",
+    "#1A5D8F",
+    "#F1C40F",
+    "#27AE60",
+    "#D87BA1",
+    "#D35400",
+    "#8E4B2D",
+    "#7D3C98",
+    "#4DA1A0",
+    "#E17C5C",
+    "#2980B9",
+    "#006400",
+    "#7F7F7F"
+  )) +
+  scale_x_date(
+  breaks = seq(
+    from = as.Date("2024-06-01"),
+    to   = as.Date("2025-12-01"),
+    by   = "6 months"
+  ),
+  date_labels = "%b %Y"
+  ) +
+  labs(
+    x = "Date",
+    y = "Citation count",
+    fill = "Zone",
+    title = "Citation percentages per zone by month from January 2024 to December 2025",
+    caption = "By Layla Dajani"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+zone_year_counts_plot |> 
+  ggplotly()
+```
+
+##### By percent
+
+###### Making object
+
+```{r}
+zone_mo_pct <- zone_month_counts |>
+  filter(off_floor_mo >= "2024-01-01") |> 
+  group_by(off_floor_mo) |>
+  mutate(citation_pct = round(citation_count / sum(citation_count) * 100, 1)) |> 
+  arrange(desc(citation_pct))
+
+zone_mo_pct
+```
+
+###### Plotting
+
+```{r}
+zone_mo_pct_plot <- ggplot(
+  zone_mo_pct, 
+  aes(x = off_floor_mo, 
+      y = citation_pct, 
+      fill = name)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(
+  values = c(
+    "#C0392B",
+    "#1A5D8F",
+    "#F1C40F",
+    "#27AE60",
+    "#D87BA1",
+    "#D35400",
+    "#8E4B2D",
+    "#7D3C98",
+    "#4DA1A0",
+    "#E17C5C",
+    "#2980B9",
+    "#006400",
+    "#7F7F7F"
+  )) +
+  scale_x_date(
+  breaks = seq(
+    from = as.Date("2024-06-01"),
+    to   = as.Date("2025-12-01"),
+    by   = "6 months"
+  ),
+  date_labels = "%b %Y"
+  ) +
+  labs(
+    x = "Date",
+    y = "Percentage",
+    fill = "Zone",
+    title = "Citation percentages per zone by month from January 2024 to December 2025",
+    caption = "By Layla Dajani"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+zone_mo_pct_plot |> 
+  ggplotly()
+```
+
+## Last bit
+
+Closing out with some specifics on this. 
+
+```{r}
+zoning_citations_clean |> 
+  st_drop_geometry() |>
+  filter(off_floor_mo >= "2025-11-01") |> 
+  filter(str_detect(name, "East")) |> 
+  count(name, name = "NovDec_citations") |> 
+  adorn_totals() |>
+  as_tibble()
+```
+
+This is all citations in 2025 by area, which shows Central Business District totals. 
+
+```{r}
+zoning_citations_clean |> 
+  st_drop_geometry() |>
+  filter(off_yr == 2025) |> 
+  count(name, name = "2025 citations")
+```

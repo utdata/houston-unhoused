@@ -1,10 +1,15 @@
 ---
 title: "Analysis Iteration"
+format:
+  html:
+    code-fold: true
+    code-tools: true
+    code-summary: "Expand this to see code"
 ---
 
 ## Goals of this notebook
 
-This notebook reads `data-processed/unhoused-clean.csv`, which the cleaning notebook (`03a-iteration-cleaning.qmd`) writes over with each new release. Every number in the data takeaways is computed from the data, so after a new release you only need to rerun this notebook and check the takeaways.
+This notebook reads `data-processed/unhoused-clean.csv`, which the cleaning notebook (`03-iteration-cleaning.qmd`) writes over with each new release. Every number in the data takeaways is computed from the data, so after a new release you only need to rerun this notebook and check the takeaways.
 
 Each "Data Takeaway" has a hidden chunk before it that powers it with current values. The chunk doesn't show when you render, but it prints its values when you run it in RStudio. **CHECK THE FINDINGS AND EDIT THEM** based on your results. Where a chart has more going on than a sentence can capture, there's a "What to look for" note pointing to the most important parts.
 
@@ -103,7 +108,6 @@ ref_lines <- function(show_new_data = TRUE) {
 
 ref_note <- "Dashed lines: Whitmire's term begins and new violation codes are introduced. Dotted orange line: start of the newest data release."
 ```
-
 ## Citation numbers over time
 
 ### Monthly citations
@@ -186,6 +190,9 @@ What to look for: Compare the bars on either side of each dashed line and see if
 #### All months
 
 ```{r}
+#| warning: false
+#| message: false
+
 monthly_citations_all <- unhoused_distinct |>
   count(off_floor_mo, whitmire_offense, name = "yr_mo_off") |>
   arrange(off_floor_mo)
@@ -446,6 +453,9 @@ What to look for: Hover over the lines that start at or after the second dashed 
 #### By count, 2022 to now
 
 ```{r}
+#| warning: false
+#| message: false
+
 types_by_month_22 <- unhoused_distinct |>
   filter(off_floor_mo >= as_date("2022-01-01")) |>
   count(off_floor_mo, violation_code, ordinance_type, name = "citation_count") |>
@@ -598,6 +608,9 @@ What to look for: The point where the red line (all others) crosses above the or
 ### Ordinance types over time
 
 ```{r}
+#| warning: false
+#| message: false
+
 types_over_time <- unhoused_distinct |>
   filter(offense_date >= whitmire_start - months(6)) |>
   count(off_floor_mo, ordinance_type, name = "citation_count") |>

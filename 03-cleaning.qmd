@@ -366,7 +366,7 @@ Exporting clean data to clean more in OpenRefine.
 
 ```{r}
 unhoused_to_refine <- unhoused_geocoded_no_dupes |> 
-  write_csv("data-processed/unhoused-to-refine.csv")
+  write_csv("data-processed/unhoused-to-refine-original.csv")
 
 unhoused_to_refine |> glimpse()
 ```
@@ -518,5 +518,5 @@ Exporting entirely cleaned data for analysis.
 
 ```{r}
 unhoused_clean <- unhoused_renamed |> 
-  write_csv("data-processed/unhoused-clean.csv")
+  write_csv("data-processed/unhoused-clean-original.csv")
 ```
