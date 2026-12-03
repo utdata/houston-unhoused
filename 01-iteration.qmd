@@ -4,7 +4,7 @@ title: "Cleaning Iteration"
 
 ## Goals of this notebook
 
-This notebook is a demo of an iterative cleaning process for adding new court data releases without redoing manual work. It follows the same order as the cleaning notebook. When it's done, it writes over `data-processed/unhoused-clean.csv`, which the analysis notebook (`04-iteration-analysis.qmd`) reads.
+This notebook is a demo of an iterative cleaning process for adding new court data releases without redoing manual work. It follows the same order as the cleaning notebook. When it's done, it writes over `data-processed/unhoused-clean.csv`, which the Analysis notebook reads.
 
 1.  Import every release found in `data-raw/`
 2.  Merge releases and remove duplicates (keeping the most recent release)

@@ -711,8 +711,8 @@ individual_fines <- unhoused_distinct |>
 total_people       <- n_distinct(unhoused_distinct$refined_name)
 total_fined_amount <- sum(individual_fines$total_fined)
 
-total_people
-total_fined_amount
+# total_people
+# total_fined_amount
 ```
 
 ### Fined people

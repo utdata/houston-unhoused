@@ -1,0 +1,13 @@
+::: {.callout-warning}
+
+### This page needs updates
+
+For this report draft we wanted to:
+
+- Make data updates easier and more clear to complete
+- Have our Analysis page update as the data updates instead of "hard coding" our takeaways.
+- Have our reports concentrate on the most important data points.
+
+As such, this page has not yet been updated (or may be discarded). We'll do so once we've received feedback on our work so far.
+
+:::
